@@ -235,7 +235,8 @@ class Vlm:
 
     def chat(self, messages, num_predict=64, timeout=30.0) -> Dict[str, Any]:
         body = {"model": self.model, "messages": messages, "stream": False, "keep_alive": "30m", "think": False,
-                "options": {"temperature": 0, "top_p": 1.0, "seed": 42, "num_predict": num_predict}}
+                "options": {"temperature": 0, "top_p": 1.0, "seed": 42, "num_predict": num_predict,
+                            "num_ctx": int(os.environ.get("REFLEX_VLM_CTX", "8192"))}}  # Ollama may default to 128k = 17 GB VRAM
         req = urllib.request.Request(self.base + "/api/chat", json.dumps(body).encode(),
                                      {"Content-Type": "application/json"})
         r = json.load(urllib.request.urlopen(req, timeout=timeout))
