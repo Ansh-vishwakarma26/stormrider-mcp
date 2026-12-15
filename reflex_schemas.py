@@ -83,6 +83,24 @@ SCHEMAS: List[Dict[str, Any]] = [
         ["action"],
     ),
     _schema(
+        "reflex_do",
+        "Run a short PLAN in one call, in real time: each step goes through the same find -> 120 Hz motor -> "
+        "settle path and safety gate as reflex_act. Use it whenever you already know the next steps "
+        "(e.g. typing a number on a keypad, filling a form, a known menu path) instead of one reflex_act per step. "
+        "Steps (objects, one key each): {\"click\": \"<label or description>\"}, {\"double_click\": …}, "
+        "{\"right_click\": …}, {\"type\": \"text\"}, {\"hotkey\": \"ctrl+s\"}, {\"scroll\": \"down\"}, "
+        "{\"wait_ms\": 300}, {\"check\": \"<positive statement that should be true, e.g. the display shows 1081>\"}, {\"read\": true}, or a full "
+        "reflex_act argument object {\"action\": …}. Stops at the first failed step (not found, low confidence, "
+        "blocked, check false) and returns what happened so far. Typing/hotkeys go to the foreground window: "
+        "click into the right window first.",
+        {
+            "steps": {"type": "array", "items": {"type": "object"}, "description": "the plan, max 40 steps"},
+            "window": {"type": "string", "description": "where to look for click targets and checks: 'foreground' (default), 'screen', title substring"},
+            "min_conf": {"type": "number", "description": "minimum find confidence for click targets (default 0.6)"},
+        },
+        ["steps"],
+    ),
+    _schema(
         "reflex_find",
         "Locate an element on screen by DESCRIPTION, in any app (also Electron/Qt/canvas/games where reflex_tree is "
         "empty): visible text ('Speichern', 'Gutscheincode einlösen') or, for icons, what it LOOKS like "

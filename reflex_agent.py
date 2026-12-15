@@ -13,6 +13,7 @@ import json
 import time
 from typing import Any, Callable, Dict, List, Optional
 
+import reflex_act
 import reflex_client
 import reflex_mcp
 import reflex_schemas
@@ -73,6 +74,10 @@ class Agent:
         msgs: List[Dict[str, Any]] = [{"role": "system", "content": SYSTEM}, *self.history[-12:],
                                       {"role": "user", "content": task}]
         t0, steps, nudges = time.time(), 0, 0
+        self._touched: List[str] = []   # windows this run has worked with (typing is only allowed there)
+        self._task = task
+        self._after_win_key = False
+        acted, verified = False, True
         for steps in range(1, self.max_steps + 1):
             try:
                 out = self.llm.chat(msgs, self.tools)
@@ -85,6 +90,12 @@ class Agent:
                     msgs.append({"role": "user", "content": "You stopped without an answer. Check the current state, "
                                  "finish the task with the tools, then answer in one short sentence."})
                     continue
+                if acted and not verified and out["text"].strip() and nudges < 2:
+                    nudges += 1
+                    verified = True  # ask only once
+                    msgs.append({"role": "user", "content": "Before you answer: read the result from the screen "
+                                 "(reflex_read or reflex_check) and answer with what is actually shown."})
+                    continue
                 return self._finish(task, bool(out["text"].strip()), out["text"].strip() or
                                     "I stopped without a result.", steps, t0)
             for call in out["tool_calls"]:
@@ -96,11 +107,70 @@ class Agent:
                            "isError": True}
                 else:
                     self.on_event("tool", {"name": name, "args": args})
-                    res = reflex_mcp.call_tool(name, args)
+                    refusal = self._typing_guard(name, args)
+                    res = ({"content": [{"type": "text", "text": json.dumps(refusal, ensure_ascii=False)}], "isError": True}
+                           if refusal else reflex_mcp.call_tool(name, args))
+                    self._remember(name, args, res)
+                    if name in ("reflex_act", "reflex_do") and not res.get("isError"):
+                        acted = True
+                        verified = name == "reflex_do" and any("check" in st or "read" in st
+                                                               for st in args.get("steps") or [] if isinstance(st, dict))
+                    elif name in ("reflex_read", "reflex_check", "reflex_tree") and not res.get("isError"):
+                        verified = True
                 text = _result_text(res)
                 self.on_event("result", {"name": name, "error": bool(res.get("isError")), "text": text})
                 msgs.append({"role": "tool", "tool_call_id": call["id"], "name": name, "content": text})
         return self._finish(task, False, f"Stopped after {self.max_steps} steps without finishing.", steps, t0)
+
+    # ---------------------------------------------------------------- typing guard
+    def _types(self, name: str, args: Dict[str, Any]) -> bool:
+        if name == "reflex_act":
+            return args.get("action") in ("type", "hotkey") and str(args.get("keys", "")).lower() != "win"
+        if name == "reflex_do":  # keys before any click in the plan (a click focuses the window it targets)
+            for st in args.get("steps") or []:
+                if not isinstance(st, dict):
+                    continue
+                if any(k in st for k in ("click", "double_click", "right_click")) or \
+                        st.get("action") in ("click", "double_click", "right_click", "focus_window"):
+                    return False
+                if "type" in st or "hotkey" in st or st.get("action") in ("type", "hotkey"):
+                    return True
+        return False
+
+    def _typing_guard(self, name: str, args: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Keystrokes go to the foreground window. Allow them only into a window the task names, a window this
+        run opened itself, or the Start menu right after the Windows key."""
+        if not self._types(name, args) or self._after_win_key:
+            return None
+        fg = (reflex_act.foreground_title() or "").strip()
+        low = fg.lower()
+        if fg and (any(t and (t in low or low in t) for t in self._touched) or (len(low) >= 3 and low in self._task.lower())):
+            return None
+        return {"ok": False, "blocked": "foreground_not_confirmed", "foreground": fg[:80],
+                "error": "keystrokes would go to a window that this task does not name and that you did not open. "
+                         "Do not type there. Bring the window the task is about to the front (click into it or "
+                         "focus_window), or open the app via the Windows key. Never type into unrelated windows."}
+
+    def _remember(self, name: str, args: Dict[str, Any], res: Dict[str, Any]) -> None:
+        """Typing is allowed into windows the task names or windows this run opened itself. Clicking into some
+        other window does NOT make it a typing target (that let a model type into an unrelated document)."""
+        if name == "reflex_act":
+            self._after_win_key = args.get("action") == "hotkey" and str(args.get("keys", "")).lower() == "win" \
+                                  and not res.get("isError")
+        elif name == "reflex_do":
+            self._after_win_key = False
+        if res.get("isError") or name not in ("reflex_act", "reflex_do"):
+            return
+        try:
+            data = json.loads(_result_text(res))
+        except Exception:
+            return
+        opened = [(data.get("window") or {}).get("after")] if (data.get("window") or {}).get("new_window") else []
+        opened += [st.get("new_window") for st in data.get("steps") or [] if isinstance(st, dict) and st.get("new_window")]
+        for title in opened:
+            t = str(title or "").strip().lower()
+            if t and t not in self._touched:
+                self._touched.append(t)
 
     def _finish(self, task: str, ok: bool, text: str, steps: int, t0: float) -> Dict[str, Any]:
         self.history += [{"role": "user", "content": task}, {"role": "assistant", "content": text}]

@@ -418,10 +418,38 @@ def check(img: Image.Image, statement: str, region: Optional[List[int]] = None) 
     v = engine("vlm")
     if not v:
         return {"ok": False, "error": "vlm unavailable"}
-    txt = v.ask(img, f"Stimmt diese Aussage über den Bildschirm? \"{statement}\" Antworte nur mit ja oder nein.",
+    asked = _match_number_format(img, statement)
+    txt = v.ask(img, f"Stimmt diese Aussage über den Bildschirm? \"{asked}\" Antworte nur mit ja oder nein.",
                 num_predict=4).lower()
     ans = True if txt.startswith(("ja", "yes")) else False if txt.startswith(("nein", "no")) else None
-    return {"ok": ans is not None, "answer": ans, "raw": txt, "ms": round((time.perf_counter() - t0) * 1000, 1)}
+    res = {"ok": ans is not None, "answer": ans, "raw": txt, "ms": round((time.perf_counter() - t0) * 1000, 1)}
+    if asked != statement:
+        res["asked"] = asked
+    return res
+
+
+_NUM = re.compile(r"\d[\d.,'\u202f\u00a0 ]*\d|\d")
+
+
+def _match_number_format(img: Image.Image, statement: str) -> str:
+    """'shows 1081' vs a German display '1.081': rewrite numbers in the statement to the way OCR sees them on
+    screen (same digits, different grouping), so the yes/no check judges content, not number formatting."""
+    nums = [m.group(0) for m in _NUM.finditer(statement) if len(re.sub(r"\D", "", m.group(0))) >= 4]
+    if not nums or not engine("ocr"):
+        return statement
+    try:
+        screen = [ln.get("text", "") for ln in (engine("ocr")(img).get("lines") or [])]
+    except Exception:
+        return statement
+    out = statement
+    for n in nums:
+        digits = re.sub(r"\D", "", n)
+        for tok in screen:
+            for m in _NUM.finditer(tok):
+                if m.group(0) != n and re.sub(r"\D", "", m.group(0)) == digits and not re.search(r"[.,]\d{1,2}$", m.group(0)):
+                    out = out.replace(n, m.group(0))
+                    break
+    return out
 
 
 def warmup() -> Dict[str, Any]:

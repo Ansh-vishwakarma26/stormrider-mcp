@@ -2,7 +2,7 @@
 
 Thin client of the local hub (single watcher process on 127.0.0.1:8765, started
 on demand). Tools: reflex_state, reflex_wait_settled, reflex_wait_change,
-reflex_look, reflex_tree, reflex_act, reflex_find, reflex_read, reflex_describe,
+reflex_look, reflex_tree, reflex_act, reflex_do, reflex_find, reflex_read, reflex_describe,
 reflex_check, reflex_control, reflex_camera.
 
 Run directly:  python reflex_mcp.py
@@ -35,7 +35,8 @@ INSTRUCTIONS = (
     "2) reflex_act: by id, or target='<visible text or visual description>' (e.g. 'Speichern', 'Zahnrad-Symbol "
     "oben rechts') - it finds, moves the mouse smoothly and returns the settled result + diff, so no extra "
     "screenshot is needed. 3) verify with reflex_check('<expected state>') or reflex_read; reflex_look only when "
-    "you really need to see pixels. Use reflex_wait_settled / reflex_wait_change instead of sleeping.\n"
+    "you really need to see pixels. When you already know several steps (keypad input, a form, a known menu "
+    "path), send them as ONE reflex_do plan instead of one reflex_act each - much faster. Use reflex_wait_settled / reflex_wait_change instead of sleeping.\n"
     "Safety: the user can take over at any time by moving the mouse (mode paused_by_user -> reflex_control "
     "resume with wait_ms, once) or stop you with Esc Esc (mode stopped -> stop working and tell the user; you "
     "cannot resume it). Risky clicks (send, delete, buy, pay) ask the user for confirmation; a 'No' or timeout "
@@ -54,6 +55,74 @@ def _log(*parts: Any) -> None:
 
 def _text(obj: Any) -> Dict[str, Any]:
     return {"type": "text", "text": json.dumps(obj, ensure_ascii=False)}
+
+
+CLICKS = ("click", "double_click", "right_click")
+
+
+def _step_to_act(step: Dict[str, Any], window: str, min_conf: Any) -> Dict[str, Any]:
+    if "action" in step:
+        body = dict(step)
+    elif any(k in step for k in CLICKS):
+        kind = next(k for k in CLICKS if k in step)
+        body = {"action": kind, "target": str(step[kind])}
+    elif "type" in step:
+        body = {"action": "type", "text": str(step["type"])}
+    elif "hotkey" in step:
+        body = {"action": "hotkey", "keys": str(step["hotkey"])}
+    elif "scroll" in step:
+        body = {"action": "scroll", "direction": str(step["scroll"]), "amount": int(step.get("amount", 3))}
+    else:
+        raise ValueError(f"unknown step {step!r}")
+    if body.get("target"):
+        body.setdefault("window", window)
+        if min_conf is not None:
+            body.setdefault("min_conf", min_conf)
+    return body
+
+
+def do_plan(steps: List[Dict[str, Any]], window: str = "foreground", min_conf: Any = None) -> Dict[str, Any]:
+    """reflex_do: run a plan step by step through the hub; stop at the first failure."""
+    import time
+    if not isinstance(steps, list) or not steps:
+        return {"ok": False, "error": "steps must be a non-empty list"}
+    if len(steps) > 40:
+        return {"ok": False, "error": "at most 40 steps per call"}
+    t0, done = time.time(), []
+    for i, step in enumerate(steps):
+        ts = time.time()
+        label = json.dumps(step, ensure_ascii=False)[:80]
+        try:
+            if not isinstance(step, dict):
+                raise ValueError("each step must be an object")
+            if "wait_ms" in step:
+                time.sleep(min(10000, max(0, int(step["wait_ms"]))) / 1000.0)
+                rec = {"ok": True}
+            elif "check" in step:
+                r = reflex_client.check(str(step["check"]), window)
+                rec = {"ok": bool(r.get("ok")) and r.get("answer") is True, "answer": r.get("answer")}
+                if not rec["ok"]:
+                    rec["error"] = "check is false" if r.get("ok") else (r.get("error") or "check failed")
+            elif "read" in step:
+                r = reflex_client.read(window)
+                text = " ".join(w.get("text", "") for w in (r.get("words") or r.get("lines") or []))
+                rec = {"ok": bool(r.get("ok", True)), "text": text[:600]}
+            else:
+                r = reflex_client.act(_step_to_act(step, window, min_conf))
+                rec = {"ok": bool(r.get("ok"))}
+                for k in ("blocked", "error", "method"):
+                    if r.get(k):
+                        rec[k] = r[k]
+                if (r.get("window") or {}).get("new_window"):
+                    rec["new_window"] = (r.get("window") or {}).get("after")
+        except Exception as exc:
+            rec = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        rec.update({"step": i + 1, "do": label, "ms": round((time.time() - ts) * 1000)})
+        done.append(rec)
+        if not rec["ok"]:
+            return {"ok": False, "failed_step": i + 1, "steps": done, "total_ms": round((time.time() - t0) * 1000),
+                    "note": "stopped at the first failed step; nothing after it was run"}
+    return {"ok": True, "steps": done, "total_ms": round((time.time() - t0) * 1000)}
 
 
 def call_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
@@ -116,6 +185,10 @@ def call_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
                 res = reflex_client.describe(str(args.get("question") or ""), win, region)
             else:
                 res = reflex_client.check(str(args.get("statement") or ""), win, region)
+            return {"content": [_text(res)], "isError": not bool(res.get("ok", False))}
+
+        if name == "reflex_do":
+            res = do_plan(args.get("steps") or [], str(args.get("window") or "foreground"), args.get("min_conf"))
             return {"content": [_text(res)], "isError": not bool(res.get("ok", False))}
 
         if name == "reflex_act":
@@ -183,7 +256,7 @@ def handle_message(msg: Dict[str, Any]) -> Dict[str, Any] | None:
         tools = [
             {"name": s["name"], "description": s["description"], "inputSchema": s["parameters"],
              "annotations": ({"readOnlyHint": True} if s["name"] in READ_ONLY
-                             else {"readOnlyHint": False, "destructiveHint": s["name"] == "reflex_act",
+                             else {"readOnlyHint": False, "destructiveHint": s["name"] in ("reflex_act", "reflex_do"),
                                    "openWorldHint": False})}
             for s in reflex_schemas.SCHEMAS
         ]
