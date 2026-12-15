@@ -110,7 +110,7 @@ stormrider voice --model openrouter:anthropic/claude-sonnet-4.5 --lang en    # h
 | `openai:<model>` | OpenAI | `OPENAI_API_KEY` |
 | `gemini:<model>` | Google Gemini | `GEMINI_API_KEY` |
 | `anthropic:<model>` | Anthropic Claude | `ANTHROPIC_API_KEY` |
-| `ollama:<model>` | local [Ollama](https://ollama.com) (default `ollama:qwen3-vl:8b`) | none |
+| `ollama:<model>` | local [Ollama](https://ollama.com) (default `ollama:qwen3-vl:8b-instruct`) | none |
 | `lmstudio:<model>` | local LM Studio server | none |
 | `openai-compat:<model>` | any OpenAI-compatible server | `STORMRIDER_BASE_URL`, `STORMRIDER_API_KEY` |
 
@@ -118,16 +118,16 @@ Set `STORMRIDER_MODEL` once instead of passing `--model` every time.
 
 - **Voice mode** needs the extra packages: `pip install "stormrider-mcp[voice]"` (or
   `uvx --from "stormrider-mcp[voice]" stormrider voice ...`). Hold the push-to-talk key (`--key`, default F9) while you
-  speak. Speech recognition runs locally with faster-whisper (`--whisper small` by default, GPU if available) and the
+  speak. Speech recognition runs locally with faster-whisper (`large-v3-turbo` on an NVIDIA GPU, `small` on CPU) and the
   answer is read aloud with the Windows voice (`--no-speak` to turn that off). Your audio never leaves the PC; the
   transcribed text goes to the model you chose.
 - **Light on your PC.** Speech recognition only computes while you speak; between commands it just sits in memory.
-  Measured with `--whisper small` (default) on a 4-second command:
+  Measured on a 4-second command (`--whisper auto` picks the model):
 
   | | latency | memory |
   |---|---|---|
-  | CPU (int8, any PC) | ~1.2 s | ~370 MB RAM |
-  | NVIDIA GPU (`pip install "stormrider-mcp[voice-gpu]"`, ~2 GB of CUDA libraries) | ~0.1 s | ~600 MB VRAM |
+  | CPU (int8, any PC): `small` | ~1.2 s | ~370 MB RAM |
+  | NVIDIA GPU (`pip install "stormrider-mcp[voice-gpu]"`, ~2 GB of CUDA libraries): `large-v3-turbo` | ~0.1 s | ~1.7 GB VRAM |
 
   On slow PCs use `--whisper base` (~0.4 s on CPU, ~190 MB). The heavy part is the *agent model*: a cloud model
   (OpenRouter, OpenAI, Gemini, Anthropic) costs your PC nothing, a local 8B model needs ~8 GB of VRAM while it runs.

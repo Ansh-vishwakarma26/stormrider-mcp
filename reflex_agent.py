@@ -26,9 +26,14 @@ SYSTEM = reflex_mcp.INSTRUCTIONS + (
     "so it may contain transcription errors). Work step by step with the tools; prefer reflex_act with "
     "target='<visible label>' and verify important results with reflex_check or reflex_read. To start an "
     "app: reflex_act hotkey keys='win', then reflex_act type text='<app name>', then hotkey keys='enter', "
-    "then reflex_wait_settled. Keep going until the "
+    "then reflex_wait_settled. "
+    "Typing and hotkeys go to whatever window is in front: before type/hotkey, make sure the right window is "
+    "in front (reflex_state shows the foreground window; otherwise click into it or use focus_window). "
+    "Never type into a window the task is not about. "
+    "Results must come from the screen: read them with reflex_read or reflex_check before you answer, never "
+    "compute or guess them yourself. Keep going until the "
     "task is done, then answer with ONE short sentence in the user's language saying what you did or found; "
-    "it will be read aloud. If you cannot do it safely, say so briefly. Do not invent results."
+    "it will be read aloud. If you cannot do it safely, say so briefly."
 )
 
 
@@ -67,7 +72,7 @@ class Agent:
             return {"ok": False, "text": "Stormrider is stopped (Esc Esc). Resume it from the widget first.", "steps": 0}
         msgs: List[Dict[str, Any]] = [{"role": "system", "content": SYSTEM}, *self.history[-12:],
                                       {"role": "user", "content": task}]
-        t0, steps = time.time(), 0
+        t0, steps, nudges = time.time(), 0, 0
         for steps in range(1, self.max_steps + 1):
             try:
                 out = self.llm.chat(msgs, self.tools)
@@ -75,7 +80,13 @@ class Agent:
                 return self._finish(task, False, f"Model error: {e}", steps, t0)
             msgs.append(out["assistant"])
             if not out["tool_calls"]:
-                return self._finish(task, True, out["text"] or "Done.", steps, t0)
+                if len(out["text"].strip()) < 3 and nudges < 2:  # small models sometimes stop mid-task, silently
+                    nudges += 1
+                    msgs.append({"role": "user", "content": "You stopped without an answer. Check the current state, "
+                                 "finish the task with the tools, then answer in one short sentence."})
+                    continue
+                return self._finish(task, bool(out["text"].strip()), out["text"].strip() or
+                                    "I stopped without a result.", steps, t0)
             for call in out["tool_calls"]:
                 name, args = call["name"], call["arguments"] if isinstance(call["arguments"], dict) else {}
                 if _hub_mode() == "stopped":
@@ -111,7 +122,7 @@ def run(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(prog="stormrider agent", description="let a model of your choice do a desktop task")
     p.add_argument("task", nargs="+", help="what to do, in plain words")
     p.add_argument("--model", "-m", default=None, help="provider:model (default: env STORMRIDER_MODEL or "
-                                                         "ollama:qwen3-vl:8b), e.g. openrouter:anthropic/claude-sonnet-4.5")
+                                                         "ollama:qwen3-vl:8b-instruct), e.g. openrouter:anthropic/claude-sonnet-4.5")
     p.add_argument("--max-steps", type=int, default=30)
     a = p.parse_args(argv)
     try:

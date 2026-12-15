@@ -43,19 +43,22 @@ def _add_cuda_dll_dirs() -> None:
 
 
 class Transcriber:
-    def __init__(self, model: str = "small", language: Optional[str] = None, device: str = "auto"):
+    GPU_DEFAULT, CPU_DEFAULT = "large-v3-turbo", "small"  # measured: turbo 0.09 s / ~1.7 GB VRAM, small 1.2 s on CPU
+
+    def __init__(self, model: str = "auto", language: Optional[str] = None, device: str = "auto"):
         _add_cuda_dll_dirs()
         from faster_whisper import WhisperModel
         self.language = language
-        self.model, self.device = None, None
+        self.model, self.device, self.name = None, None, None
         tries = [("cuda", "float16"), ("cpu", "int8")] if device == "auto" else [(device, "int8" if device == "cpu" else "float16")]
         last: Optional[Exception] = None
         for dev, ct in tries:
+            name = model if model != "auto" else (self.GPU_DEFAULT if dev == "cuda" else self.CPU_DEFAULT)
             try:
-                m = WhisperModel(model, device=dev, compute_type=ct)
+                m = WhisperModel(name, device=dev, compute_type=ct)
                 import numpy as np
                 list(m.transcribe(np.zeros(SAMPLE_RATE // 2, np.float32), beam_size=1)[0])  # loads CUDA libs now
-                self.model, self.device = m, dev
+                self.model, self.device, self.name = m, dev, name
                 break
             except Exception as e:  # missing CUDA/cuDNN DLLs -> fall back to CPU
                 last = e
@@ -118,7 +121,8 @@ def run(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--model", "-m", default=None, help="provider:model for the agent (see `stormrider agent -h`)")
     p.add_argument("--key", default="f9", help=f"push-to-talk key: {', '.join(KEYS)} (default f9)")
     p.add_argument("--lang", default=None, help="speech language, e.g. de or en (default: auto-detect)")
-    p.add_argument("--whisper", default="small", help="whisper model: tiny, base, small, medium, large-v3 (default small)")
+    p.add_argument("--whisper", default="auto", help="whisper model: auto (large-v3-turbo on an NVIDIA GPU, small on CPU), "
+                                                      "tiny, base, small, medium, large-v3-turbo")
     p.add_argument("--no-speak", action="store_true", help="print answers only, do not read them aloud")
     a = p.parse_args(argv)
 
@@ -148,7 +152,7 @@ def run(argv: Optional[List[str]] = None) -> int:
     stt = Transcriber(a.whisper, a.lang)
     speaker = Speaker(a.lang, enabled=not a.no_speak)
     print(f"[voice] ready: hold {a.key.upper()} and speak, release to send. Model {agent.llm.name}, "
-          f"speech on {stt.device}. Esc Esc stops an action, Ctrl+C quits.", flush=True)
+          f"speech: {stt.name} on {stt.device}. Esc Esc stops an action, Ctrl+C quits.", flush=True)
     try:
         while True:
             while not key_down(vk):
