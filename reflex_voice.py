@@ -1,7 +1,7 @@
 """Talk to your PC: push-to-talk -> local speech-to-text -> Stormrider agent -> spoken answer.
 
     stormrider voice --model openrouter:anthropic/claude-sonnet-4.5
-    stormrider voice --model ollama:qwen3-vl:8b --key f9 --lang de
+    stormrider voice --model ollama:qwen3-vl:4b-instruct --key f9 --lang de
 
 Hold the push-to-talk key (default F9) while you speak, release to send. Speech recognition runs locally
 (faster-whisper, GPU if available, else CPU); the answer is spoken with the Windows voice. Audio never

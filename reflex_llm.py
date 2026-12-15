@@ -6,7 +6,7 @@ Pick a model with "provider:model" (flag --model or env STORMRIDER_MODEL):
     openai:gpt-5-mini                        OPENAI_API_KEY
     gemini:gemini-2.5-flash                  GEMINI_API_KEY      (OpenAI-compatible endpoint)
     anthropic:claude-sonnet-4-5              ANTHROPIC_API_KEY   (native Messages API)
-    ollama:qwen3-vl:8b-instruct              local, no key       (OLLAMA_HOST to override)
+    ollama:qwen3-vl:4b-instruct              local, no key       (OLLAMA_HOST to override)
     lmstudio:<model>                         local, no key
     openai-compat:<model>                    STORMRIDER_BASE_URL + STORMRIDER_API_KEY (any other server)
 
@@ -25,7 +25,7 @@ import urllib.request
 import uuid
 from typing import Any, Dict, List, Optional
 
-DEFAULT_MODEL = "ollama:qwen3-vl:8b-instruct"  # instruct: no thinking, steady tool calls
+DEFAULT_MODEL = "ollama:qwen3-vl:4b-instruct"  # instruct (no thinking); 4B: 4.2 GB VRAM at 8k context
 
 PROVIDERS: Dict[str, Dict[str, Optional[str]]] = {
     "openrouter": {"base": "https://openrouter.ai/api/v1", "key": "OPENROUTER_API_KEY"},
@@ -108,7 +108,7 @@ class LLM:
             conv.append(m)
         body: Dict[str, Any] = {"model": self.model, "messages": conv, "stream": False, "think": False,
                                 "keep_alive": os.environ.get("STORMRIDER_KEEP_ALIVE", "5m"),  # frees VRAM when idle
-                                "options": {"num_ctx": int(os.environ.get("STORMRIDER_NUM_CTX", "16384")),
+                                "options": {"num_ctx": int(os.environ.get("STORMRIDER_NUM_CTX", "8192")),
                                             "temperature": self.temperature,
                                             "num_predict": int(os.environ.get("STORMRIDER_MAX_TOKENS", "1024"))}}
         if tools:

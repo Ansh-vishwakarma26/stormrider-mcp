@@ -110,7 +110,7 @@ stormrider voice --model openrouter:anthropic/claude-sonnet-4.5 --lang en    # h
 | `openai:<model>` | OpenAI | `OPENAI_API_KEY` |
 | `gemini:<model>` | Google Gemini | `GEMINI_API_KEY` |
 | `anthropic:<model>` | Anthropic Claude | `ANTHROPIC_API_KEY` |
-| `ollama:<model>` | local [Ollama](https://ollama.com) (default `ollama:qwen3-vl:8b-instruct`) | none |
+| `ollama:<model>` | local [Ollama](https://ollama.com) (default `ollama:qwen3-vl:4b-instruct`) | none |
 | `lmstudio:<model>` | local LM Studio server | none |
 | `openai-compat:<model>` | any OpenAI-compatible server | `STORMRIDER_BASE_URL`, `STORMRIDER_API_KEY` |
 
@@ -130,12 +130,15 @@ Set `STORMRIDER_MODEL` once instead of passing `--model` every time.
   | NVIDIA GPU (`pip install "stormrider-mcp[voice-gpu]"`, ~2 GB of CUDA libraries): `large-v3-turbo` | ~0.1 s | ~1.7 GB VRAM |
 
   On slow PCs use `--whisper base` (~0.4 s on CPU, ~190 MB). The heavy part is the *agent model*: a cloud model
-  (OpenRouter, OpenAI, Gemini, Anthropic) costs your PC nothing, a local 8B model needs ~8 GB of VRAM while it runs.
+  (OpenRouter, OpenAI, Gemini, Anthropic) costs your PC nothing, the default local model (4B) needs ~4 GB of VRAM while it runs.
   Ollama unloads it after 5 idle minutes (`STORMRIDER_KEEP_ALIVE`). Without a strong GPU, use a cloud model.
 - The built-in agent uses the same tools and safety as the MCP server (moving the mouse pauses it, Esc Esc stops
   it), works on compact text results and is never given the webcam or screenshots.
-- Speed depends on the model: a cloud model answers in about a second per step, a local 8B model on a single GPU
-  takes 15–20 s per step.
+- Speed depends on the model. Measured on Windows Calculator tasks (RTX 4090), local models at 8k context:
+  `qwen3-vl:4b-instruct` (default) 10–24 s per task, 4.2 GB VRAM; `qwen3-vl:8b-instruct` 19–25 s, 6.5 GB.
+  Use the *instruct* variants: the thinking variant (`qwen3-vl:8b`) can think for minutes without answering.
+  A cloud model needs no VRAM. Every answer is grounded: numbers the agent reports must be on the screen,
+  otherwise it is sent back to read them (small models like to compute results themselves).
 
 ## Architecture
 
@@ -173,6 +176,7 @@ Set `STORMRIDER_MODEL` once instead of passing `--model` every time.
 | `reflex_wait_change` | `timeout_ms=3000`, `save_path?` | blocks until a change |
 | `reflex_tree` | `window='foreground'\|hwnd\|title substring`, `max_depth=6`, `max_nodes=200` | compact UIA tree: `[{id, role, name, value, bbox, enabled, focused}]`, `password_rects`, `elapsed_ms`. **Prefer over look; use look only if the tree is empty/insufficient (canvas, games)** |
 | `reflex_act` | `action`: click / double_click / right_click / type / hotkey / scroll / drag / focus_window; target `id` (UIA pattern first: Invoke, Value.SetValue, Toggle, Select → SendInput at bbox centre) or `x,y`; `from/to/duration_ms` for drag (button held through interpolated moves); `risky?` | `ok`, `method` (`uia_invoke`, `uia_value`, `sendinput_click`, `sendinput_drag`, …), `settled`, `diff {changed,tiles,bbox}`, `window {before,after,new_window}` |
+| `reflex_do` | `steps`: a short plan, e.g. `[{"click":"2"},{"click":"3"},{"click":"×"},{"type":"47"},{"click":"="},{"check":"the display shows 1081"}]` (step kinds: `click`, `double_click`, `right_click`, `type`, `hotkey`, `scroll`, `wait_ms`, `check`, `read`, or full `reflex_act` args); `window?`, `min_conf?` | runs the whole plan in **one tool call** through the same find → motor → settle path and safety gate; stops at the first failed step; per-step `ok`, `ms`, `blocked`/`error`, `new_window` |
 | `reflex_look` | `region='changed'` (bbox of changed tiles since last action + 1-tile margin, full if none) \| `'full'` \| `'x,y,w,h'`, `fresh=true`, `save_path?` | JPEG: changed-region crop or full keyframe (MCP: image block), `region`, `covers`, `monitors` |
 | `reflex_camera` | `device?`, `save_path?`, `steady?`, `timeout_ms?` | webcam/HDMI frame as JPEG; `steady=true` waits until the picture stops moving (hand-held paper) |
 | `reflex_find` | `query` (visible text or visual description), `window='foreground'\|'screen'\|hwnd\|title`, `mode=precise\|fast`, `region?` | screen-px `bbox`, `point`, `conf` (≥ 0.7 ≈ 85 % right), `source` (`uia`/`ocr`/`vlm+det`/`vlm`), `ms` |
@@ -184,6 +188,11 @@ Set `STORMRIDER_MODEL` once instead of passing `--model` every time.
 `reflex_act` also takes **`target`** instead of `id`/`x,y` ("Speichern", "Zahnrad-Symbol oben rechts"): the hub runs
 `find` and acts only if `conf ≥ min_conf` (0.6), otherwise it returns `blocked: low_confidence` with the candidate.
 `click`, `drag`, `move` and `path` (`points [[x,y],…]`, `hold`, `speed`) run on the 120 Hz motor process.
+
+**Plans instead of single steps.** When the agent already knows the next steps, `reflex_do` saves one model round-trip
+per step: typing 23 × 47 = into the Windows Calculator and checking the display is one call that runs in ~6.7 s,
+instead of seven tool calls with the model thinking between each. Checks compare numbers by digits, so
+"shows 1081" matches a German display showing "1.081"; phrase checks positively (the 2B checker is weak on "not").
 
 `reflex_look` writes **no file** unless `save_path` is passed; MCP returns the image block only.
 
@@ -304,8 +313,7 @@ synthetic frames; changed-region look crop verified (320×216 crop).
 
 - [x] Shared hub, change-gated watcher, safety layer, UI Automation tree, act engine
 - [x] Local vision layer (`reflex_find/read/describe/check`, `reflex_act target=…`) + 120 Hz motor
-- [ ] **`reflex_do`** — hand the hub a whole plan ("2, 3, ×, 4, 7, =, then check the display"), executed in real
-      time with one model round-trip instead of seven
+- [x] **`reflex_do`** — hand the hub a whole plan ("2, 3, ×, 4, 7, =, then check the display") in one tool call
 - [x] **Built-in agent + voice mode** (preview) — `stormrider agent` / `stormrider voice`, any model via OpenRouter,
       OpenAI, Gemini, Anthropic or local Ollama/LM Studio, push-to-talk with local speech-to-text
 - [ ] Voice: act while you are still talking (streaming speech recognition + early planning)

@@ -10,6 +10,7 @@ built-in agent: it works on compact text results only.
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any, Callable, Dict, List, Optional
 
@@ -77,7 +78,8 @@ class Agent:
         self._touched: List[str] = []   # windows this run has worked with (typing is only allowed there)
         self._task = task
         self._after_win_key = False
-        acted, verified = False, True
+        acted, verified, grounding = False, True, 0
+        self._last_window = "foreground"
         for steps in range(1, self.max_steps + 1):
             try:
                 out = self.llm.chat(msgs, self.tools)
@@ -96,6 +98,16 @@ class Agent:
                     msgs.append({"role": "user", "content": "Before you answer: read the result from the screen "
                                  "(reflex_read or reflex_check) and answer with what is actually shown."})
                     continue
+                missing = self._numbers_not_on_screen(out["text"]) if acted else []
+                if missing and grounding < 2:
+                    grounding += 1
+                    msgs.append({"role": "user", "content": f"The number(s) {', '.join(missing)} from your answer are "
+                                 "NOT on the screen right now. Do not compute results yourself: finish the task in the "
+                                 "app (e.g. press '=' / Enter), read the result with reflex_read, and answer with "
+                                 "exactly what the screen shows."})
+                    continue
+                if missing:
+                    return self._finish(task, False, "I could not confirm the result on the screen.", steps, t0)
                 return self._finish(task, bool(out["text"].strip()), out["text"].strip() or
                                     "I stopped without a result.", steps, t0)
             for call in out["tool_calls"]:
@@ -111,6 +123,8 @@ class Agent:
                     res = ({"content": [{"type": "text", "text": json.dumps(refusal, ensure_ascii=False)}], "isError": True}
                            if refusal else reflex_mcp.call_tool(name, args))
                     self._remember(name, args, res)
+                    if str(args.get("window") or "").strip():
+                        self._last_window = str(args["window"])
                     if name in ("reflex_act", "reflex_do") and not res.get("isError"):
                         acted = True
                         verified = name == "reflex_do" and any("check" in st or "read" in st
@@ -121,6 +135,22 @@ class Agent:
                 self.on_event("result", {"name": name, "error": bool(res.get("isError")), "text": text})
                 msgs.append({"role": "tool", "tool_call_id": call["id"], "name": name, "content": text})
         return self._finish(task, False, f"Stopped after {self.max_steps} steps without finishing.", steps, t0)
+
+    # ---------------------------------------------------------------- answer grounding
+    def _numbers_not_on_screen(self, answer: str) -> List[str]:
+        """Numbers (3+ digits) in the answer that the screen does not show - small models like to compute
+        results themselves instead of reading them. Digit grouping is ignored (1081 == 1.081)."""
+        nums = [m.group(0) for m in re.finditer(r"\d[\d.,'\u202f\u00a0]*\d|\d", answer or "")]
+        nums = [n for n in nums if len(re.sub(r"\D", "", n)) >= 3]
+        if not nums:
+            return []
+        try:
+            r = reflex_client.read(self._last_window)
+            screen = " ".join(ln.get("text", "") for ln in (r.get("lines") or []))
+        except Exception:
+            return []
+        digits_on_screen = {re.sub(r"\D", "", m.group(0)) for m in re.finditer(r"\d[\d.,'\u202f\u00a0 ]*\d|\d", screen)}
+        return [n for n in nums if re.sub(r"\D", "", n) not in digits_on_screen]
 
     # ---------------------------------------------------------------- typing guard
     def _types(self, name: str, args: Dict[str, Any]) -> bool:
@@ -192,7 +222,7 @@ def run(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(prog="stormrider agent", description="let a model of your choice do a desktop task")
     p.add_argument("task", nargs="+", help="what to do, in plain words")
     p.add_argument("--model", "-m", default=None, help="provider:model (default: env STORMRIDER_MODEL or "
-                                                         "ollama:qwen3-vl:8b-instruct), e.g. openrouter:anthropic/claude-sonnet-4.5")
+                                                         "ollama:qwen3-vl:4b-instruct), e.g. openrouter:anthropic/claude-sonnet-4.5")
     p.add_argument("--max-steps", type=int, default=30)
     a = p.parse_args(argv)
     try:
