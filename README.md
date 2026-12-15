@@ -1,4 +1,5 @@
-<p align="center"><img src="docs/brand/social-preview.png" alt="Stormrider: real-time eyes and hands for AI agents" width="100%"></p>
+<!-- mcp-name: io.github.makersradar/stormrider-mcp -->
+<p align="center"><img src="https://raw.githubusercontent.com/makersradar/stormrider-mcp/main/docs/brand/social-preview.png" alt="Stormrider: real-time eyes and hands for AI agents" width="100%"></p>
 
 # Stormrider — real-time eyes and hands for AI agents
 
@@ -11,8 +12,8 @@ mouse to take over, press **Esc Esc** to stop.
 > An open alternative to ChatGPT Skydive-style live computer use — but as an engine any agent can plug into.
 
 <p align="center">
-  <img src="docs/demo_calculator.gif" width="48%" alt="Claude Code computes 23 × 47 in the Windows Calculator through Stormrider">
-  <img src="docs/demo_paint.gif" width="48%" alt="Claude Code draws a circle in Paint through Stormrider">
+  <img src="https://raw.githubusercontent.com/makersradar/stormrider-mcp/main/docs/demo_calculator.gif" width="48%" alt="Claude Code computes 23 × 47 in the Windows Calculator through Stormrider">
+  <img src="https://raw.githubusercontent.com/makersradar/stormrider-mcp/main/docs/demo_paint.gif" width="48%" alt="Claude Code draws a circle in Paint through Stormrider">
 </p>
 <p align="center"><sub>Real time, unedited: Claude Code (headless, only the Stormrider MCP tools) computes 23 × 47 = 1,081
 in 11 s, and draws a circle in Paint in 20 s — most of that is the model thinking. Recorded with
@@ -60,21 +61,31 @@ Stormrider moves the "eyes and hands" into a local real-time loop; the agent's m
 ## Quick start (Windows 10/11)
 
 ```powershell
-git clone https://github.com/makersradar/stormrider-mcp; cd stormrider-mcp
-python -m venv .venv; .venv\Scripts\pip install -e .[vision]
 ollama pull maternion/mai-ui:2b          # local GUI-grounding model (icons, describe, check)
+claude mcp add stormrider -- uvx stormrider-mcp
 ```
-Icon detector (optional, improves icon clicks): export OmniParser v2 `icon_detect` to ONNX at
-`models/omniparser/icon_detect/model.onnx` (see [Model licenses](#model-licenses)).
+That's it: `uvx` (from [uv](https://docs.astral.sh/uv/)) installs Stormrider with its vision dependencies and runs the
+MCP server. With pip instead: `pip install stormrider-mcp`, then use the command `stormrider-mcp`.
+
+Icon detector (optional, improves icon clicks): export OmniParser v2 `icon_detect` to ONNX and put it at
+`%LOCALAPPDATA%\stormrider-mcp\models\omniparser\icon_detect\model.onnx` (or point `REFLEX_DETECTOR` at it; see
+[Model licenses](#model-licenses)).
+
+From source (for development):
+```powershell
+git clone https://github.com/makersradar/stormrider-mcp; cd stormrider-mcp
+python -m venv .venv; .venv\Scripts\pip install -e .
+```
 
 Add it to your agent:
 
 | Client | Setup |
 |---|---|
-| **Claude Code** | `claude mcp add stormrider-mcp -- "<repo>\.venv\Scripts\python.exe" "<repo>\reflex_mcp.py"` |
-| **Claude Desktop / Cursor / VS Code** | `mcpServers`: `{"stormrider-mcp": {"command": "<repo>\\.venv\\Scripts\\python.exe", "args": ["<repo>\\reflex_mcp.py"]}}` |
-| **Codex CLI** | `codex mcp add stormrider-mcp -- "<repo>\.venv\Scripts\python.exe" "<repo>\reflex_mcp.py"` |
+| **Claude Code** | `claude mcp add stormrider -- uvx stormrider-mcp` |
+| **Claude Desktop / Cursor / VS Code** | `mcpServers`: `{"stormrider": {"command": "uvx", "args": ["stormrider-mcp"]}}` |
+| **Codex CLI** | `codex mcp add stormrider -- uvx stormrider-mcp` |
 | **Gemini CLI** | same `mcpServers` block in `.gemini/settings.json` |
+| **From a source checkout** | command `<repo>\.venv\Scripts\python.exe`, args `["<repo>\reflex_mcp.py"]` |
 | **Anything else** | the local hub's HTTP API (below) |
 
 The first tool call starts the hub (one process per machine, shared by all agents). Without the vision extras the
@@ -139,7 +150,7 @@ Knobs: `REFLEX_HUB_PYTHON`, `REFLEX_VLM_MODEL`, `REFLEX_OLLAMA`, `REFLEX_DETECTO
   the user has been idle ≥ 1.5 s (resume returns `ok:false, error:"user still active"` before that).
   Injected events (our own SendInput) are ignored.
 - **Kill switch**: `Esc` twice within 500 ms (real key) or the widget's **Stop** → mode `stopped`, pending
-  confirmations denied, actions refused. **Only the user lifts it** (widget Start / `python reflex_cli.py`); an agent's
+  confirmations denied, actions refused. **Only the user lifts it** (widget Start / `stormrider`); an agent's
   `reflex_control resume` is refused. After a takeover (`paused_by_user`) the agent may resume with `wait_ms`
   (returns once the user has been idle 1.5 s) instead of polling.
 - **Confirmation**: `reflex_act` with `risky=true` or a risky target label (`Senden, Absenden, Löschen,
@@ -178,13 +189,13 @@ curl -s -H "X-Reflex-Token: $T" "http://127.0.0.1:8765/wait_settled?timeout_ms=3
 
 ### CLI
 ```bash
-python reflex_cli.py hub        # run the hub (started on demand otherwise)
-python reflex_cli.py widget     # Fluent pill UI (hub client)
-python reflex_cli.py doctor     # environment + one capture test
-python reflex_cli.py bench      # capture/diff timings on this machine
-python reflex_cli.py selftest   # flash a Tk window, verify detect -> settle
-python reflex_cli.py state | look --out shot.jpg | camera --list | camera --out cam.jpg [--steady]
-python reflex_cli.py mcp        # MCP stdio server
+stormrider hub        # run the hub (started on demand otherwise)
+stormrider widget     # Fluent pill UI (hub client)
+stormrider doctor     # environment + one capture test
+stormrider bench      # capture/diff timings on this machine
+stormrider selftest   # flash a Tk window, verify detect -> settle
+stormrider state | look --out shot.jpg | camera --list | camera --out cam.jpg [--steady]
+stormrider mcp        # MCP stdio server
 ```
 
 ## Widget (the pill)
@@ -204,7 +215,7 @@ python reflex_cli.py mcp        # MCP stdio server
 - **React (optional Hermes plugin `pre_llm_call` hook)**: camera intent in a user message (`kamera`, `foto`, `schau mal hier`,
   `ich zeig dir was`, `lies mir die Liste vor`, `look at this`…) → snapshot taken before the model runs and the
   image path injected as context (`REFLEX_CAMERA_AUTO=0` disables).
-- Device: `device` param → `REFLEX_CAMERA` → first dshow device (`python reflex_cli.py camera --list`).
+- Device: `device` param → `REFLEX_CAMERA` → first dshow device (`stormrider camera --list`).
 
 ## Measured on the dev machine (Windows 11, 3840×2160, RTX 4090 box)
 

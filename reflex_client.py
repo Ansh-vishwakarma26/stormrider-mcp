@@ -137,9 +137,18 @@ def ensure_hub(port: Optional[int] = None, spawn: bool = True, wait_s: float = 1
     flags = 0
     for name in ("DETACHED_PROCESS", "CREATE_NO_WINDOW", "CREATE_NEW_PROCESS_GROUP"):
         flags |= int(getattr(subprocess, name, 0) or 0)
-    try:
+    def _spawn(f: int) -> None:
         subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, creationflags=flags, close_fds=True)
+                         stderr=subprocess.DEVNULL, creationflags=f, close_fds=True)
+
+    try:
+        # uvx / some MCP clients run us inside a Windows job object that kills every child when the client exits.
+        # The hub is shared by all agents and must outlive any one of them: break away from the job if allowed.
+        breakaway = int(getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000)) if os.name == "nt" else 0
+        try:
+            _spawn(flags | breakaway)
+        except OSError:
+            _spawn(flags)  # the job forbids breakaway: the hub then lives as long as this client
     except Exception as exc:
         raise HubError(f"could not spawn hub: {exc}") from None
     deadline = time.perf_counter() + wait_s

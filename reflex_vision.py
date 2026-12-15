@@ -40,7 +40,11 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 VLM_MODEL = os.environ.get("REFLEX_VLM_MODEL", "maternion/mai-ui:2b")
 OLLAMA = os.environ.get("REFLEX_OLLAMA", "http://127.0.0.1:11434")
-DETECTOR = Path(os.environ.get("REFLEX_DETECTOR", HERE / "models" / "omniparser" / "icon_detect" / "model.onnx"))
+_DET_REL = Path("models") / "omniparser" / "icon_detect" / "model.onnx"
+# repo checkout first, then the per-user data dir (pip / uvx installs): %LOCALAPPDATA%\stormrider-mcp\models\...
+DETECTOR = Path(os.environ.get("REFLEX_DETECTOR") or next(
+    (p for p in (HERE / _DET_REL, Path(os.environ.get("LOCALAPPDATA", "")) / "stormrider-mcp" / _DET_REL) if p.is_file()),
+    HERE / _DET_REL))
 
 _POOL = ThreadPoolExecutor(max_workers=3, thread_name_prefix="reflex-vision")
 _LOCK = threading.Lock()
@@ -161,6 +165,9 @@ def ocr_match(ocr: Dict[str, Any], query: str, min_score: float = 0.86):
 # ------------------------------------------------------------------ UI element detector (OmniParser, ONNX)
 class Detector:
     def __init__(self, path: Path = DETECTOR, imgsz: int = 1280):
+        if not Path(path).is_file():
+            raise FileNotFoundError("optional icon detector not installed (see README: OmniParser icon_detect ONNX at "
+                                    "%LOCALAPPDATA%\\stormrider-mcp\\models\\omniparser\\icon_detect\\model.onnx or REFLEX_DETECTOR)")
         import onnxruntime as ort
         self.sess = ort.InferenceSession(str(path), providers=[p for p in ("DmlExecutionProvider", "CUDAExecutionProvider") if p in ort.get_available_providers()] + [
                                                                "CPUExecutionProvider"])

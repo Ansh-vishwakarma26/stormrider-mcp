@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.makersradar/stormrider-mcp",
+  "title": "Stormrider",
+  "description": "Real-time computer use for any MCP agent on Windows: local vision, 120 Hz mouse, verified steps.",
+  "repository": {
+    "url": "https://github.com/makersradar/stormrider-mcp",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "stormrider-mcp",
+      "version": "0.3.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

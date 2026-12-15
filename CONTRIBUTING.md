@@ -8,7 +8,7 @@ Thanks for jumping in! Stormrider is young and moves fast — issues, benchmarks
 git clone https://github.com/makersradar/stormrider-mcp; cd stormrider-mcp
 python -m venv .venv; .venv\Scripts\pip install -e .[vision]
 ollama pull maternion/mai-ui:2b
-python reflex_cli.py doctor        # capture + environment check
+stormrider doctor               # capture + environment check
 python bench\mcp_e2e.py            # end-to-end over MCP on a built-in test window (safe: own window only)
 python bench\sdk_client.py         # protocol check with the official MCP SDK client
 ```
