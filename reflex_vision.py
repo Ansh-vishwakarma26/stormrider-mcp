@@ -166,8 +166,8 @@ def ocr_match(ocr: Dict[str, Any], query: str, min_score: float = 0.86):
 class Detector:
     def __init__(self, path: Path = DETECTOR, imgsz: int = 1280):
         if not Path(path).is_file():
-            raise FileNotFoundError("optional icon detector not installed (see README: OmniParser icon_detect ONNX at "
-                                    "%LOCALAPPDATA%\\stormrider-mcp\\models\\omniparser\\icon_detect\\model.onnx or REFLEX_DETECTOR)")
+            raise FileNotFoundError("optional icon detector not installed: run `stormrider setup` "
+                                    "(or set REFLEX_DETECTOR to an OmniParser icon_detect model.onnx)")
         import onnxruntime as ort
         self.sess = ort.InferenceSession(str(path), providers=[p for p in ("DmlExecutionProvider", "CUDAExecutionProvider") if p in ort.get_available_providers()] + [
                                                                "CPUExecutionProvider"])

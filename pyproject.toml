@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stormrider-mcp"
-version = "0.3.0"
+version = "0.3.1"
 description = "Real-time eyes and hands for AI agents on Windows: local vision + 120 Hz mouse control, as an MCP server and local hub. Open-source computer use with local vision."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -43,4 +43,4 @@ stormrider-mcp = "reflex_mcp:serve"   # the MCP stdio server (what uvx / MCP cli
 stormrider = "reflex_cli:main"         # hub, widget, doctor, bench, ...
 
 [tool.setuptools]
-py-modules = ["reflex_core", "reflex_gdi", "reflex_camera", "reflex_client", "reflex_hub", "reflex_safety", "reflex_tree", "reflex_act", "reflex_widget", "reflex_schemas", "reflex_mcp", "reflex_cli", "reflex_vision", "reflex_motor", "reflex_hub_vision"]
+py-modules = ["reflex_core", "reflex_gdi", "reflex_camera", "reflex_client", "reflex_hub", "reflex_safety", "reflex_tree", "reflex_act", "reflex_widget", "reflex_schemas", "reflex_mcp", "reflex_cli", "reflex_vision", "reflex_motor", "reflex_hub_vision", "reflex_setup"]

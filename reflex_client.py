@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 DEFAULT_PORT = int(os.environ.get("REFLEX_HUB_PORT", "8765"))
 
 

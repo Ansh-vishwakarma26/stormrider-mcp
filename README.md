@@ -61,15 +61,16 @@ Stormrider moves the "eyes and hands" into a local real-time loop; the agent's m
 ## Quick start (Windows 10/11)
 
 ```powershell
-ollama pull maternion/mai-ui:2b          # local GUI-grounding model (icons, describe, check)
+uvx --from stormrider-mcp stormrider setup     # local vision models: grounding model via Ollama + icon detector
 claude mcp add stormrider -- uvx stormrider-mcp
 ```
 That's it: `uvx` (from [uv](https://docs.astral.sh/uv/)) installs Stormrider with its vision dependencies and runs the
-MCP server. With pip instead: `pip install stormrider-mcp`, then use the command `stormrider-mcp`.
+MCP server. With pip instead: `pip install stormrider-mcp`, then `stormrider setup` and the command `stormrider-mcp`.
 
-Icon detector (optional, improves icon clicks): export OmniParser v2 `icon_detect` to ONNX and put it at
-`%LOCALAPPDATA%\stormrider-mcp\models\omniparser\icon_detect\model.onnx` (or point `REFLEX_DETECTOR` at it; see
-[Model licenses](#model-licenses)).
+`stormrider setup` needs [Ollama](https://ollama.com/download) for the grounding model and asks before each download.
+The icon detector is Microsoft's OmniParser v2 `icon_detect` (AGPL-3.0): setup downloads it from Hugging Face and
+converts it to ONNX on your PC in a temporary environment; Stormrider never bundles it (see
+[Model licenses](#model-licenses)). Both are optional: without them Stormrider still works with the UI tree and OCR.
 
 From source (for development):
 ```powershell
