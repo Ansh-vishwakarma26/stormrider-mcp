@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stormrider-mcp"
 version = "0.3.0"
-description = "Real-time eyes and hands for AI agents on Windows: local vision + 120 Hz mouse control, as an MCP server and local hub. Open-source computer use, no cloud."
+description = "Real-time eyes and hands for AI agents on Windows: local vision + 120 Hz mouse control, as an MCP server and local hub. Open-source computer use with local vision."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

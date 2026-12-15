@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { width: 1080px; height: 1350px; overflow: hidden; background: #0c1918; }
+  .card { position: relative; width: 1080px; height: 1350px; overflow: hidden;
+    background:
+      radial-gradient(560px 480px at 540px 330px, rgba(255, 191, 0, .14), transparent 65%),
+      radial-gradient(900px 420px at 540px 1380px, rgba(47, 213, 201, .12), transparent 70%),
+      radial-gradient(700px 300px at 900px 620px, rgba(255, 107, 26, .10), transparent 70%),
+      #0c1918;
+    font-family: "Cascadia Mono", "Cascadia Code", Consolas, monospace; color: #f3ebda; }
+  .scan { position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
+  .frame { position: absolute; inset: 28px; border: 1px solid rgba(243, 235, 218, .14); border-radius: 8px; }
+  .bar { position: absolute; left: 28px; right: 28px; top: 28px; height: 42px; border-bottom: 1px solid rgba(243, 235, 218, .14);
+         display: flex; align-items: center; padding: 0 20px; gap: 10px; font-size: 16px; color: #a9b8b3; background: #152422;
+         border-radius: 8px 8px 0 0; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #2a3c39; }
+  .bar span.t { margin-left: 10px; }
+  .emblem { position: absolute; left: 364px; top: 104px; width: 352px; height: 352px; image-rendering: pixelated;
+            filter: drop-shadow(0 0 30px rgba(255, 191, 0, .35)); }
+  .word-wrap { position: absolute; left: 0; right: 0; top: 486px; display: flex; justify-content: center; }
+  pre.word { margin: 0; font-size: 12.6px; line-height: 1.08; font-weight: 700;
+             text-shadow: 0 0 16px rgba(255, 107, 26, .35); }
+  .r1 { color: #ffa064; } .r2 { color: #ff8c4a; } .r3 { color: #ff6b1a; }
+  .tag { position: absolute; left: 0; right: 0; top: 600px; text-align: center;
+         font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-weight: 700; font-size: 50px; line-height: 1.15; }
+  .tag b { color: #2fd5c9; font-weight: 700; }
+  .sub { position: absolute; left: 0; right: 0; top: 735px; text-align: center; font-size: 21px; color: #a9b8b3; }
+  .stats { position: absolute; left: 80px; right: 80px; top: 815px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .stat { background: rgba(21, 36, 34, .85); border: 1px solid rgba(243, 235, 218, .12); border-radius: 10px; padding: 26px 22px 22px; }
+  .stat .n { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-weight: 700; font-size: 46px; color: #ff8c4a; line-height: 1; }
+  .stat .n small { font-size: 24px; color: #ff8c4a; }
+  .stat .l { margin-top: 12px; font-size: 16px; line-height: 1.45; color: #c8d2cf; }
+  .feat { position: absolute; left: 80px; right: 80px; top: 1060px; font-size: 20px; color: #a9b8b3; line-height: 1.8; text-align: center; }
+  .feat .k { color: #2fd5c9; }
+  .prompt { position: absolute; left: 0; right: 0; bottom: 74px; text-align: center; font-size: 24px; color: #a9b8b3; }
+  .prompt .p { color: #ff6b1a; } .prompt .c { color: #f3ebda; }
+  .cursor { display: inline-block; width: 12px; height: 26px; background: #2fd5c9; vertical-align: -4px; margin-left: 5px; }
+</style></head>
+<body><div class="card">
+  <div class="frame"></div>
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="t">stormrider-mcp — open source · MIT</span></div>
+  <img class="emblem" src="logo.png" alt="">
+  <div class="word-wrap"><pre class="word"><span class="r1">███████╗████████╗ ██████╗ ██████╗ ███╗   ███╗██████╗ ██╗██████╗ ███████╗██████╗
+██╔════╝╚══██╔══╝██╔═══██╗██╔══██╗████╗ ████║██╔══██╗██║██╔══██╗██╔════╝██╔══██╗</span>
+<span class="r2">███████╗   ██║   ██║   ██║██████╔╝██╔████╔██║██████╔╝██║██║  ██║█████╗  ██████╔╝
+╚════██║   ██║   ██║   ██║██╔══██╗██║╚██╔╝██║██╔══██╗██║██║  ██║██╔══╝  ██╔══██╗</span>
+<span class="r3">███████║   ██║   ╚██████╔╝██║  ██║██║ ╚═╝ ██║██║  ██║██║██████╔╝███████╗██║  ██║
+╚══════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝╚═════╝ ╚══════╝╚═╝  ╚═╝</span></pre></div>
+  <div class="tag">Real-time eyes and hands<br>for <b>AI agents</b>.</div>
+  <div class="sub">open-source computer use for any MCP client — runs locally on your PC</div>
+  <div class="stats">
+    <div class="stat"><div class="n">11 <small>s</small></div><div class="l">Claude Code solves<br>23 × 47 in the real<br>Windows Calculator</div></div>
+    <div class="stat"><div class="n">4×</div><div class="l">faster than screenshot-<br>based computer use<br>(measured, same agent)</div></div>
+    <div class="stat"><div class="n">0.3 <small>s</small></div><div class="l">to find any button<br>by description, with<br>local OCR + a 2B VLM</div></div>
+  </div>
+  <div class="feat">
+    <span class="k">▸</span> works in any Windows app &nbsp;·&nbsp; <span class="k">▸</span> 120 Hz human-like mouse<br>
+    <span class="k">▸</span> verifies every step &nbsp;·&nbsp; <span class="k">▸</span> Esc Esc = instant stop
+  </div>
+  <div class="prompt"><span class="p">❯</span> <span class="c">github.com/makersradar/stormrider-mcp</span><span class="cursor"></span></div>
+  <div class="scan"></div>
+</div></body></html>

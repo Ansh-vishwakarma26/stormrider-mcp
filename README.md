@@ -4,7 +4,8 @@
 
 **Open-source, local computer use for any MCP agent.** Stormrider lets Claude Code, Cursor, Codex, Gemini CLI or
 any other MCP client **see your desktop, find anything by description, move the mouse like a human and verify the
-result — in real time, in any Windows app, with no screenshots sent to the cloud.** You stay in control: move the
+result — in real time, in any Windows app, with all screen vision running locally.** The agent gets compact text
+results and sees an image only when it asks for one. You stay in control: move the
 mouse to take over, press **Esc Esc** to stop.
 
 > An open alternative to ChatGPT Skydive-style live computer use — but as an engine any agent can plug into.
@@ -52,7 +53,9 @@ Stormrider moves the "eyes and hands" into a local real-time loop; the agent's m
 - **Safety first** — user takeover (any real mouse/keyboard input pauses the agent), Esc-Esc kill switch only the
   user can lift, confirmation for risky clicks (send, delete, buy, pay), password fields blacked out before any
   model sees them, no input unless the hub is running.
-- **Local & private** — no cloud, no API key, no telemetry; frames stay in memory.
+- **Local by design** — Stormrider itself needs no cloud service, no API key and sends no telemetry; frames stay in
+  memory. Note: your agent's model still sees what Stormrider returns (mostly text, images only via `reflex_look`) —
+  so if that model runs in the cloud, that data goes there. Pair it with a local model for a fully offline setup.
 
 ## Quick start (Windows 10/11)
 
