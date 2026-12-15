@@ -107,7 +107,7 @@ class LLM:
                 m = {"role": "tool", "content": m["content"], "tool_name": m.get("name", "")}
             conv.append(m)
         body: Dict[str, Any] = {"model": self.model, "messages": conv, "stream": False, "think": False,
-                                "keep_alive": "15m",
+                                "keep_alive": os.environ.get("STORMRIDER_KEEP_ALIVE", "5m"),  # frees VRAM when idle
                                 "options": {"num_ctx": int(os.environ.get("STORMRIDER_NUM_CTX", "16384")),
                                             "temperature": self.temperature}}
         if tools:

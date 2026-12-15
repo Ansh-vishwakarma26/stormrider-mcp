@@ -121,6 +121,17 @@ Set `STORMRIDER_MODEL` once instead of passing `--model` every time.
   speak. Speech recognition runs locally with faster-whisper (`--whisper small` by default, GPU if available) and the
   answer is read aloud with the Windows voice (`--no-speak` to turn that off). Your audio never leaves the PC; the
   transcribed text goes to the model you chose.
+- **Light on your PC.** Speech recognition only computes while you speak; between commands it just sits in memory.
+  Measured with `--whisper small` (default) on a 4-second command:
+
+  | | latency | memory |
+  |---|---|---|
+  | CPU (int8, any PC) | ~1.2 s | ~370 MB RAM |
+  | NVIDIA GPU (`pip install "stormrider-mcp[voice-gpu]"`, ~2 GB of CUDA libraries) | ~0.1 s | ~600 MB VRAM |
+
+  On slow PCs use `--whisper base` (~0.4 s on CPU, ~190 MB). The heavy part is the *agent model*: a cloud model
+  (OpenRouter, OpenAI, Gemini, Anthropic) costs your PC nothing, a local 8B model needs ~8 GB of VRAM while it runs.
+  Ollama unloads it after 5 idle minutes (`STORMRIDER_KEEP_ALIVE`). Without a strong GPU, use a cloud model.
 - The built-in agent uses the same tools and safety as the MCP server (moving the mouse pauses it, Esc Esc stops
   it), works on compact text results and is never given the webcam or screenshots.
 - Speed depends on the model: a cloud model answers in about a second per step, a local 8B model on a single GPU

@@ -25,8 +25,26 @@ KEYS = {**{f"f{i}": 0x6F + i for i in range(1, 13)}, "rctrl": 0xA3, "ralt": 0xA5
 
 
 # ------------------------------------------------------------------ speech to text
+def _add_cuda_dll_dirs() -> None:
+    """Let CTranslate2 find cuBLAS/cuDNN from the pip wheels (stormrider-mcp[voice-gpu])."""
+    if os.name != "nt":
+        return
+    import importlib.util
+    for mod in ("nvidia.cublas", "nvidia.cudnn", "nvidia.cuda_runtime"):
+        try:
+            spec = importlib.util.find_spec(mod)
+        except Exception:
+            spec = None
+        for root in (spec.submodule_search_locations if spec and spec.submodule_search_locations else []):
+            bin_dir = os.path.join(root, "bin")
+            if os.path.isdir(bin_dir):
+                os.add_dll_directory(bin_dir)
+                os.environ["PATH"] = bin_dir + os.pathsep + os.environ.get("PATH", "")
+
+
 class Transcriber:
     def __init__(self, model: str = "small", language: Optional[str] = None, device: str = "auto"):
+        _add_cuda_dll_dirs()
         from faster_whisper import WhisperModel
         self.language = language
         self.model, self.device = None, None

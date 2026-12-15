@@ -33,6 +33,8 @@ classifiers = [
 
 [project.optional-dependencies]
 voice = ["faster-whisper>=1.0", "sounddevice>=0.4", "pywin32; sys_platform == 'win32'"]
+# optional: speech recognition on an NVIDIA GPU (~2 GB of CUDA libraries; CPU works without it)
+voice-gpu = ["stormrider-mcp[voice]", "nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]
 vision = []  # kept for old install commands; the vision deps are now installed by default on Windows
 
 [project.urls]
