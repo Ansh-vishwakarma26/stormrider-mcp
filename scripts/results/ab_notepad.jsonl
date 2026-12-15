@@ -1,0 +1,7 @@
+{"variant": "B", "harness": "hermes", "wall_s": 14.9, "error": null, "file_ok": false, "agent_said_ok": false, "duration_s": 11, "tool_calls": 10, "tool_lines": 0, "vision_lines": 0, "images_to_model": 5, "run": 1}
+{"variant": "A", "harness": "hermes", "wall_s": 293.5, "error": null, "file_ok": true, "agent_said_ok": true, "duration_s": null, "tool_calls": 162, "tool_lines": 9, "vision_lines": 0, "images_to_model": 28, "run": 1}
+{"variant": "A", "harness": "hermes", "wall_s": 229.7, "error": null, "file_ok": true, "agent_said_ok": true, "duration_s": null, "tool_calls": 118, "tool_lines": 7, "vision_lines": 0, "images_to_model": 23, "run": 2}
+{"variant": "A", "harness": "hermes", "wall_s": 222.7, "error": null, "file_ok": true, "agent_said_ok": true, "duration_s": null, "tool_calls": 97, "tool_lines": 2, "vision_lines": 0, "images_to_model": 28, "run": 3}
+{"variant": "B", "harness": "hermes", "wall_s": 73.8, "error": null, "file_ok": true, "agent_said_ok": true, "duration_s": null, "tool_calls": 94, "tool_lines": 34, "vision_lines": 0, "images_to_model": 1, "run": 1}
+{"variant": "B", "harness": "hermes", "wall_s": 45.7, "error": null, "file_ok": true, "agent_said_ok": true, "duration_s": 42, "tool_calls": 46, "tool_lines": 24, "vision_lines": 0, "images_to_model": 2, "run": 2}
+{"variant": "B", "harness": "hermes", "wall_s": 50.2, "error": null, "file_ok": true, "agent_said_ok": true, "duration_s": 46, "tool_calls": 60, "tool_lines": 29, "vision_lines": 0, "images_to_model": 2, "run": 3}

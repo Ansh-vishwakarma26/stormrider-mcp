@@ -1,0 +1,24 @@
+name: stormrider-mcp
+label: Stormrider
+kind: standalone
+version: 0.1.0
+author: makersradar
+description: >
+  Real-time eyes and hands for computer use: screen watcher, UI tree, local vision (find/read/describe/check)
+  and a 120 Hz motor, behind a safety layer (user takeover, Esc-Esc kill switch, confirmations).
+requires_hermes: ">=0.23.6"
+provides_tools:
+  - reflex_state
+  - reflex_wait_settled
+  - reflex_wait_change
+  - reflex_tree
+  - reflex_control
+  - reflex_act
+  - reflex_find
+  - reflex_read
+  - reflex_describe
+  - reflex_check
+  - reflex_look
+  - reflex_camera
+provides_hooks:
+  - pre_llm_call

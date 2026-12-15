@@ -1,0 +1,1881 @@
+{
+ "summary": {
+  "pipeline-fast": {
+   "accuracy": 0.689,
+   "n": 90,
+   "p50_ms": 188.0,
+   "p95_ms": 581.7,
+   "by_source": {
+    "vlm+det": {
+     "n": 68,
+     "acc": 0.647,
+     "p50_ms": 199.0
+    },
+    "vlm": {
+     "n": 2,
+     "acc": 0.0,
+     "p50_ms": 176.4
+    },
+    "ocr": {
+     "n": 20,
+     "acc": 0.9,
+     "p50_ms": 2.1
+    }
+   },
+   "by_scene": {
+    "notepad": 0.733,
+    "paint": 0.267,
+    "explorer": 0.733,
+    "calculator": 0.8,
+    "browser": 0.8,
+    "filedialog": 0.8
+   }
+  },
+  "pipeline-precise": {
+   "accuracy": 0.778,
+   "n": 90,
+   "p50_ms": 323.7,
+   "p95_ms": 414.7,
+   "by_source": {
+    "vlm+det": {
+     "n": 70,
+     "acc": 0.743,
+     "p50_ms": 373.8
+    },
+    "ocr": {
+     "n": 20,
+     "acc": 0.9,
+     "p50_ms": 1.8
+    }
+   },
+   "by_scene": {
+    "notepad": 0.867,
+    "paint": 0.6,
+    "explorer": 0.8,
+    "calculator": 0.8,
+    "browser": 0.8,
+    "filedialog": 0.8
+   }
+  },
+  "calibration": {
+   "conf 0.7-1.01": {
+    "n": 73,
+    "acc": 0.836
+   },
+   "conf 0.0-0.7": {
+    "n": 17,
+    "acc": 0.529
+   }
+  },
+  "ocr_full_frame_ms": [
+   42.3,
+   45.2,
+   71.0,
+   34.2,
+   43.9,
+   66.2
+  ]
+ },
+ "rows": [
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Minimieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 203.3
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Minimieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 289.0
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Maximieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 173.3
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Maximieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 311.0
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Überschriften",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm",
+   "conf": 0.4,
+   "ms": 176.4
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Überschriften",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 292.6
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Listen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 172.6
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Listen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 281.5
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Fett (STRG+B)",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 172.8
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Fett (STRG+B)",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 291.2
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Kursiv (STRG+I)",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 192.4
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Kursiv (STRG+I)",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 258.5
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Link (STRG+K)",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 169.2
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Link (STRG+K)",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 260.8
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Tabelle",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 167.3
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Tabelle",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 288.5
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Formatierung löschen (STRG+LEERTASTE)",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 189.1
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Formatierung löschen (STRG+LEERTASTE)",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 270.2
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Neuigkeiten",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 164.2
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Neuigkeiten",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 289.7
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Benutzer-Avatar",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 188.3
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Benutzer-Avatar",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 277.5
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Einstellungen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 157.2
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Einstellungen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 279.2
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Neue Registerkarte hinzufügen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 169.7
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Neue Registerkarte hinzufügen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 391.4
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "reflex_bench_note.txt. Unverändert.",
+   "role": "TabItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 186.3
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "reflex_bench_note.txt. Unverändert.",
+   "role": "TabItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 375.0
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-fast",
+   "target": "Tab schließen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 198.3
+  },
+  {
+   "scene": "notepad",
+   "mode": "pipeline-precise",
+   "target": "Tab schließen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 370.9
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Minimieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 209.6
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Minimieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 297.3
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Teilen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 200.2
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Teilen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 373.3
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Anmelden",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 209.5
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Anmelden",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 406.4
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Verkleinern",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 210.6
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Verkleinern",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 277.9
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Vertikal stark vergrößern",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 183.6
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Vertikal stark vergrößern",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 295.4
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Hintergrund entfernen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.55,
+   "ms": 191.0
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Hintergrund entfernen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 410.0
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Bleistift",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 210.7
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Bleistift",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 392.4
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Radierer",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 208.8
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Radierer",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 394.2
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Formfüllung",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 214.1
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Formfüllung",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 277.8
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Schwarz",
+   "role": "ListItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 181.5
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Schwarz",
+   "role": "ListItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 412.1
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Orange",
+   "role": "ListItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 216.8
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Orange",
+   "role": "ListItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 373.8
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Indigoblau",
+   "role": "ListItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 188.0
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Indigoblau",
+   "role": "ListItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 300.9
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Hellgrau",
+   "role": "ListItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 200.4
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Hellgrau",
+   "role": "ListItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 397.2
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Hellgelb",
+   "role": "ListItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 209.8
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Hellgelb",
+   "role": "ListItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 377.2
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-fast",
+   "target": "Flieder",
+   "role": "ListItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 211.3
+  },
+  {
+   "scene": "paint",
+   "mode": "pipeline-precise",
+   "target": "Flieder",
+   "role": "ListItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 383.5
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "Button #2",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 199.0
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "Button #2",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 317.3
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "Button #15",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 190.1
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "Button #15",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 323.7
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "Button #24",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 187.3
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "Button #24",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 344.9
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "Button #28",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm",
+   "conf": 0.4,
+   "ms": 204.4
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "Button #28",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 304.2
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "Button #54",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 214.1
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "Button #54",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 408.6
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "ListItem #88",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 3.0
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "ListItem #88",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.7
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "ListItem #92",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.0
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "ListItem #92",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.4
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "ListItem #96",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 3.1
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "ListItem #96",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.9
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "ListItem #100",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 3.0
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "ListItem #100",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 3.1
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "ListItem #104",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 3.7
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "ListItem #104",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 3.5
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "Button #122",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 1207.4
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "Button #122",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 315.6
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "TreeItem #129",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.2
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "TreeItem #129",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.0
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "TreeItem #133",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.2
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "TreeItem #133",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.5
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "TreeItem #137",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 590.8
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "TreeItem #137",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 426.0
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-fast",
+   "target": "TreeItem #241",
+   "role": "TreeItem",
+   "ok": false,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.3
+  },
+  {
+   "scene": "explorer",
+   "mode": "pipeline-precise",
+   "target": "TreeItem #241",
+   "role": "TreeItem",
+   "ok": false,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.8
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "\"Rechner\" minimieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 492.1
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "\"Rechner\" minimieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 383.9
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "\"Rechner\" schließen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 184.2
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "\"Rechner\" schließen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 395.4
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Positiv negativ",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 213.4
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Positiv negativ",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 390.4
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Gespeicherten Wert addieren",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 218.1
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Gespeicherten Wert addieren",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 396.2
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Speicher",
+   "role": "Button",
+   "ok": false,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 0.4
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Speicher",
+   "role": "Button",
+   "ok": false,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 0.3
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Eingabe löschen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 400.1
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Eingabe löschen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 388.4
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Reziprok",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 206.7
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Reziprok",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 382.6
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Dividieren durch",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 194.2
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Dividieren durch",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 366.8
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Minus",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 207.3
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Minus",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 394.0
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Gleich",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 208.0
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Gleich",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 408.1
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Zwei",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 186.0
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Zwei",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 378.7
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Fünf",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 169.8
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Fünf",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 368.5
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Sieben",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 189.5
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Sieben",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 398.5
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Neun",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 184.8
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Neun",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 380.9
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-fast",
+   "target": "Es ist nichts im Speicher gespeichert. Speicher",
+   "role": "TabItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 183.2
+  },
+  {
+   "scene": "calculator",
+   "mode": "pipeline-precise",
+   "target": "Es ist nichts im Speicher gespeichert. Speicher",
+   "role": "TabItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 381.9
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Minimieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 280.2
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Minimieren",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 378.1
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Zurück",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 174.4
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Zurück",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 390.0
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Neu laden",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 184.5
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Neu laden",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 278.6
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Dein Eingreifen ist erforderlich",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 0.9
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Dein Eingreifen ist erforderlich",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 0.6
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Menü enthält ausgeblendete Lesezeichen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 349.6
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Menü enthält ausgeblendete Lesezeichen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 357.0
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Datei",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.2
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Datei",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 0.9
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Diese Ansicht schließen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 357.0
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Diese Ansicht schließen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 293.4
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Lesezeichen für diesen Tab erstellen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 163.6
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Lesezeichen für diesen Tab erstellen",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 321.9
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Suchen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 172.7
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Suchen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 365.3
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Benutzerkonto",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 197.0
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Benutzerkonto",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 424.3
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Abbrechen",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.1
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Abbrechen",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 0.8
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Weiter zur Zahlung",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 0.8
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Weiter zur Zahlung",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 0.8
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Löschen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 581.7
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Löschen",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 371.4
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Favorit",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 186.6
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Favorit",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 401.8
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-fast",
+   "target": "Gutscheincode einlösen",
+   "role": "Hyperlink",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.8
+  },
+  {
+   "scene": "browser",
+   "mode": "pipeline-precise",
+   "target": "Gutscheincode einlösen",
+   "role": "Hyperlink",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.6
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "Button #5",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.4
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "Button #5",
+   "role": "Button",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.2
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "SplitButton #21",
+   "role": "SplitButton",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 649.7
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "SplitButton #21",
+   "role": "SplitButton",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 421.0
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "Button #35",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 207.1
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "Button #35",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 391.8
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "Button #38",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 195.9
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "Button #38",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.6,
+   "ms": 413.1
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "ListItem #44",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.4
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "ListItem #44",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.4
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "ListItem #49",
+   "role": "ListItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 402.6
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "ListItem #49",
+   "role": "ListItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 421.4
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "ListItem #52",
+   "role": "ListItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 211.6
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "ListItem #52",
+   "role": "ListItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 410.9
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "ListItem #56",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 2.1
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "ListItem #56",
+   "role": "ListItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.8
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "Button #60",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 387.5
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "Button #60",
+   "role": "Button",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 329.1
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "TreeItem #68",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.8
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "TreeItem #68",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.1
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "TreeItem #72",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.2
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "TreeItem #72",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.1
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "TreeItem #75",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.0
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "TreeItem #75",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "ocr",
+   "conf": 1.0,
+   "ms": 1.4
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "TreeItem #79",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 758.0
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "TreeItem #79",
+   "role": "TreeItem",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 414.7
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "Button #105",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 209.9
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "Button #105",
+   "role": "Button",
+   "ok": true,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 309.5
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-fast",
+   "target": "TreeItem #108",
+   "role": "TreeItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 184.2
+  },
+  {
+   "scene": "filedialog",
+   "mode": "pipeline-precise",
+   "target": "TreeItem #108",
+   "role": "TreeItem",
+   "ok": false,
+   "source": "vlm+det",
+   "conf": 0.75,
+   "ms": 413.5
+  }
+ ]
+}

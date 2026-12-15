@@ -1,0 +1,208 @@
+{
+ "time": "2026-12-15 18:12:32",
+ "scenes": {
+  "notepad": {
+   "size": [
+    1586,
+    993
+   ]
+  },
+  "paint": {
+   "size": [
+    1584,
+    992
+   ]
+  },
+  "explorer": {
+   "size": [
+    1584,
+    992
+   ]
+  }
+ },
+ "grounding": {
+  "qwen3-vl-8b": {
+   "accuracy": 0.0,
+   "n": 45,
+   "cold_ms": [
+    1201,
+    1927,
+    1969
+   ],
+   "warm_p50_ms": 1227.5,
+   "warm_p95_ms": 1321.1,
+   "fails": [
+    {
+     "scene": "notepad",
+     "target": "Minimieren",
+     "role": "Button",
+     "bbox": [
+      1407,
+      1,
+      60,
+      37
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Maximieren",
+     "role": "Button",
+     "bbox": [
+      1467,
+      1,
+      59,
+      37
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Schließen",
+     "role": "Button",
+     "bbox": [
+      1526,
+      1,
+      60,
+      37
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Überschriften",
+     "role": "Button",
+     "bbox": [
+      586,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Listen",
+     "role": "Button",
+     "bbox": [
+      657,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Fett (STRG+B)",
+     "role": "Button",
+     "bbox": [
+      728,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Kursiv (STRG+I)",
+     "role": "Button",
+     "bbox": [
+      768,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Durchgestrichen (STRG+UMSCHALT+X)",
+     "role": "Button",
+     "bbox": [
+      808,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Link (STRG+K)",
+     "role": "Button",
+     "bbox": [
+      848,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Tabelle",
+     "role": "Button",
+     "bbox": [
+      888,
+      52,
+      70,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Formatierung löschen (STRG+LEERTASTE)",
+     "role": "Button",
+     "bbox": [
+      958,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Schreibtools",
+     "role": "Button",
+     "bbox": [
+      1375,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    }
+   ]
+  }
+ },
+ "describe": {
+  "qwen3-vl:8b": {
+   "ms": 3970.6,
+   "prompt_ms": 77.1,
+   "gen_tokens": 200,
+   "checks": {
+    "rot+kreis": true,
+    "blau+quadrat": true,
+    "grün+dreieck": true,
+    "REFLEX 42": false
+   },
+   "text": "Auf dem Bild sind von links nach rechts ein roter Kreis, ein blauer Quadrat und ein grüner Dreieck zu sehen. Alle Formen sind horizontal zentriert und haben eine gleichm"
+  }
+ }
+}

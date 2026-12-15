@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+*.jpg
+*.jpeg
+.pytest_cache/
+bench/data/
+models/

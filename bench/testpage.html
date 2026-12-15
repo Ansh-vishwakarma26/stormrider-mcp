@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Reflex Testseite</title>
+<style>
+  body { font-family: "Segoe UI", sans-serif; margin: 0; background: #f6f7f9; color: #1d1d1f; }
+  header { display: flex; align-items: center; gap: 22px; padding: 14px 28px; background: #1f2937; color: #fff; }
+  header a { color: #cbd5e1; text-decoration: none; font-size: 15px; }
+  .logo { font-weight: 700; font-size: 20px; margin-right: 20px; }
+  .icons { margin-left: auto; display: flex; gap: 10px; }
+  .ibtn { width: 38px; height: 38px; border: 0; border-radius: 8px; background: #374151; display: grid; place-items: center; cursor: pointer; }
+  .ibtn svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2; }
+  main { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; padding: 28px; }
+  .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 1px 3px #0002; }
+  label { display: block; margin: 12px 0 4px; font-size: 14px; }
+  input[type=text], input[type=email], select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+  .row { display: flex; gap: 10px; margin-top: 18px; align-items: center; }
+  button.txt { padding: 9px 16px; border-radius: 6px; border: 1px solid #94a3b8; background: #fff; font-size: 14px; cursor: pointer; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .tools { display: flex; gap: 8px; margin-top: 14px; }
+  .tools button { width: 40px; height: 40px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; display: grid; place-items: center; }
+  .tools svg { width: 20px; height: 20px; stroke: #334155; fill: none; stroke-width: 2; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  td, th { padding: 7px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">Reflex Shop</span>
+  <a href="#start">Startseite</a><a href="#produkte">Produkte</a><a href="#angebote">Angebote</a><a href="#hilfe">Hilfe</a>
+  <div class="icons">
+    <button class="ibtn" aria-label="Suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></button>
+    <button class="ibtn" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg></button>
+    <button class="ibtn" aria-label="Benutzerkonto"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>Lieferadresse</h2>
+    <label for="name">Vollständiger Name</label><input id="name" type="text" placeholder="Max Mustermann">
+    <label for="mail">E-Mail-Adresse</label><input id="mail" type="email" placeholder="name@beispiel.de">
+    <label for="land">Land</label>
+    <select id="land"><option>Deutschland</option><option>Österreich</option><option>Schweiz</option></select>
+    <div class="row"><input id="agb" type="checkbox"><label for="agb" style="margin:0">Ich akzeptiere die AGB</label></div>
+    <div class="row">
+      <button class="txt">Abbrechen</button>
+      <button class="txt primary">Weiter zur Zahlung</button>
+    </div>
+    <div class="tools">
+      <button aria-label="Fett"><svg viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 010 8H7zM7 12h7a4 4 0 010 8H7z"/></svg></button>
+      <button aria-label="Löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      <button aria-label="Teilen"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 11l8-4M8 13l8 4"/></svg></button>
+      <button aria-label="Favorit"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/></svg></button>
+      <button aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Bestellübersicht</h2>
+    <table>
+      <tr><th>Artikel</th><th>Menge</th><th>Preis</th></tr>
+      <tr><td>Kaffeebohnen 1 kg</td><td>2</td><td>31,80 €</td></tr>
+      <tr><td>Milchschäumer</td><td>1</td><td>24,99 €</td></tr>
+      <tr><td>Keramiktasse blau</td><td>4</td><td>19,96 €</td></tr>
+      <tr><th>Summe</th><td></td><th>76,75 €</th></tr>
+    </table>
+    <p style="margin-top:18px"><a href="#gutschein">Gutscheincode einlösen</a></p>
+    <svg width="320" height="110" viewBox="0 0 320 110" role="img" aria-label="Diagramm mit drei Balken">
+      <rect x="20" y="50" width="60" height="50" fill="#ef4444"/><rect x="120" y="20" width="60" height="80" fill="#3b82f6"/>
+      <rect x="220" y="70" width="60" height="30" fill="#22c55e"/>
+    </svg>
+  </section>
+</main>
+</body>
+</html>

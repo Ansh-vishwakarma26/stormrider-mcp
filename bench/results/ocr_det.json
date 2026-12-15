@@ -1,0 +1,69 @@
+{
+ "time": "2026-12-15 18:10:09",
+ "scenes": {
+  "notepad": {
+   "size": [
+    1586,
+    993
+   ],
+   "ocr": {
+    "p50_ms": 32.2,
+    "p95_ms": 40.4,
+    "max_side": 10000,
+    "n_lines": 19,
+    "recall": 1.0,
+    "missed": [],
+    "sample": "x Datei refl ex_test.txt Bearbeiten reflex bench note.txt Ansicht B 1 S Hallo Reflex Benchmark 2026 Einkaufsliste: milch, Brot, 12 Eier, Kaffee Termin: Donnerstag 14:30 Uhr, Raum B-217 Bestellnummer: RX-48213-KQ zel, sp 1 140 Zeichen Unformatierter Text 100% Windows (CRLF) UTF-8"
+   },
+   "detector": {
+    "provider": "DmlExecutionProvider",
+    "p50_ms": 35.7,
+    "p95_ms": 41.9,
+    "n_boxes": 32,
+    "recall_clickables": 0.962
+   }
+  },
+  "paint": {
+   "size": [
+    1584,
+    992
+   ],
+   "ocr": {
+    "p50_ms": 42.2,
+    "p95_ms": 43.0,
+    "max_side": 10000,
+    "n_lines": 19,
+    "recall_REFLEX42": 1.0,
+    "sample": "reflex_bench_shapes - Paint Datei Bearbeiten Ansicht x 14 Auswahl Bild Tools 1200 x 800px Pi nsel \\ rV0üOßA Formen ea oooooooooo Farbe 100% Copilot Ebenen REFLEX 42 B Größe: 12.7KB"
+   },
+   "detector": {
+    "provider": "DmlExecutionProvider",
+    "p50_ms": 36.7,
+    "p95_ms": 38.4,
+    "n_boxes": 115,
+    "recall_clickables": 0.992
+   }
+  },
+  "explorer": {
+   "size": [
+    1584,
+    992
+   ],
+   "ocr": {
+    "p50_ms": 62.7,
+    "p95_ms": 67.1,
+    "max_side": 10000,
+    "n_lines": 124
+   },
+   "detector": {
+    "provider": "DmlExecutionProvider",
+    "p50_ms": 41.8,
+    "p95_ms": 45.1,
+    "n_boxes": 83,
+    "recall_clickables": 0.489
+   }
+  }
+ },
+ "grounding": {},
+ "describe": {}
+}

@@ -1,0 +1,835 @@
+{
+ "time": "2026-12-15 18:10:21",
+ "scenes": {
+  "notepad": {
+   "size": [
+    1586,
+    993
+   ]
+  },
+  "paint": {
+   "size": [
+    1584,
+    992
+   ]
+  },
+  "explorer": {
+   "size": [
+    1584,
+    992
+   ]
+  }
+ },
+ "grounding": {
+  "mai-ui-2b": {
+   "accuracy": 0.511,
+   "n": 45,
+   "cold_ms": [
+    128,
+    162,
+    312
+   ],
+   "warm_p50_ms": 114.2,
+   "warm_p95_ms": 173.2,
+   "fails": [
+    {
+     "scene": "notepad",
+     "target": "Überschriften",
+     "role": "Button",
+     "bbox": [
+      586,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": [
+      0.13013013013013014,
+      0.07607607607607608
+     ],
+     "raw": "<answer>\n{\"coordinate\": [130,76]}\n</answer>"
+    },
+    {
+     "scene": "notepad",
+     "target": "Listen",
+     "role": "Button",
+     "bbox": [
+      657,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": [
+      0.918918918918919,
+      0.07407407407407407
+     ],
+     "raw": "<answer>\n{\"coordinate\": [918,74]}\n</answer>"
+    },
+    {
+     "scene": "notepad",
+     "target": "Neuigkeiten",
+     "role": "Button",
+     "bbox": [
+      1451,
+      53,
+      37,
+      38
+     ],
+     "pred_norm": [
+      0.8768768768768769,
+      0.07407407407407407
+     ],
+     "raw": "<answer>\n{\"coordinate\": [876,74]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Wiederholen",
+     "role": "Button",
+     "bbox": [
+      460,
+      43,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.11711711711711711,
+      0.12412412412412413
+     ],
+     "raw": "<answer>\n{\"coordinate\": [117,124]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Vergrößern",
+     "role": "Button",
+     "bbox": [
+      1538,
+      955,
+      40,
+      25
+     ],
+     "pred_norm": [
+      0.8738738738738738,
+      0.975975975975976
+     ],
+     "raw": "<answer>\n{\"coordinate\": [873,975]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Vertikal stark vergrößern",
+     "role": "Button",
+     "bbox": [
+      1568,
+      813,
+      15,
+      116
+     ],
+     "pred_norm": [
+      0.8758758758758759,
+      0.9769769769769769
+     ],
+     "raw": "<answer>\n{\"coordinate\": [875,976]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Zuschneiden",
+     "role": "Button",
+     "bbox": [
+      104,
+      100,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.12012012012012012,
+      0.12612612612612611
+     ],
+     "raw": "<answer>\n{\"coordinate\": [120,126]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Spiegeln",
+     "role": "Button",
+     "bbox": [
+      154,
+      150,
+      67,
+      40
+     ],
+     "pred_norm": [
+      0.8978978978978979,
+      0.06406406406406406
+     ],
+     "raw": "<answer>\n{\"coordinate\": [897,64]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Füllen",
+     "role": "Button",
+     "bbox": [
+      352,
+      100,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.1981981981981982,
+      0.17217217217217218
+     ],
+     "raw": "<answer>\n{\"coordinate\": [198,172]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Farbwähler",
+     "role": "Button",
+     "bbox": [
+      352,
+      150,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.6476476476476476,
+      0.16916916916916916
+     ],
+     "raw": "<answer>\n{\"coordinate\": [647,169]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Formfüllung",
+     "role": "Button",
+     "bbox": [
+      772,
+      150,
+      67,
+      40
+     ],
+     "pred_norm": [
+      0.45645645645645644,
+      0.17317317317317318
+     ],
+     "raw": "<answer>\n{\"coordinate\": [456,173]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Palette bearbeiten",
+     "role": "Button",
+     "bbox": [
+      1276,
+      120,
+      50,
+      50
+     ],
+     "pred_norm": [
+      0.08708708708708708,
+      0.06706706706706707
+     ],
+     "raw": "<answer>\n{\"coordinate\": [87,67]}\n</answer>"
+    }
+   ]
+  },
+  "mai-ui-2b@1024": {
+   "accuracy": 0.511,
+   "n": 45,
+   "cold_ms": [
+    112,
+    253,
+    267
+   ],
+   "warm_p50_ms": 113.5,
+   "warm_p95_ms": 127.1,
+   "fails": [
+    {
+     "scene": "notepad",
+     "target": "Schließen",
+     "role": "Button",
+     "bbox": [
+      1526,
+      1,
+      60,
+      37
+     ],
+     "pred_norm": [
+      0.3973973973973974,
+      0.03803803803803804
+     ],
+     "raw": "<answer>\n{\"coordinate\": [397,38]}\n</answer>"
+    },
+    {
+     "scene": "notepad",
+     "target": "Überschriften",
+     "role": "Button",
+     "bbox": [
+      586,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": [
+      0.12512512512512514,
+      0.13013013013013014
+     ],
+     "raw": "<answer>\n{\"coordinate\": [125,130]}\n</answer>"
+    },
+    {
+     "scene": "notepad",
+     "target": "Listen",
+     "role": "Button",
+     "bbox": [
+      657,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": [
+      0.8798798798798799,
+      0.07607607607607608
+     ],
+     "raw": "<answer>\n{\"coordinate\": [879,76]}\n</answer>"
+    },
+    {
+     "scene": "notepad",
+     "target": "Kursiv (STRG+I)",
+     "role": "Button",
+     "bbox": [
+      768,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.4754754754754755,
+      0.07807807807807808
+     ],
+     "raw": "<answer>\n{\"coordinate\": [475,78]}\n</answer>"
+    },
+    {
+     "scene": "notepad",
+     "target": "Neuigkeiten",
+     "role": "Button",
+     "bbox": [
+      1451,
+      53,
+      37,
+      38
+     ],
+     "pred_norm": [
+      0.8798798798798799,
+      0.07607607607607608
+     ],
+     "raw": "<answer>\n{\"coordinate\": [879,76]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Wiederholen",
+     "role": "Button",
+     "bbox": [
+      460,
+      43,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.23923923923923923,
+      0.06706706706706707
+     ],
+     "raw": "<answer>\n{\"coordinate\": [239,67]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Vergrößern",
+     "role": "Button",
+     "bbox": [
+      1538,
+      955,
+      40,
+      25
+     ],
+     "pred_norm": [
+      0.8858858858858859,
+      0.974974974974975
+     ],
+     "raw": "<answer>\n{\"coordinate\": [885,974]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Vertikal stark vergrößern",
+     "role": "Button",
+     "bbox": [
+      1568,
+      813,
+      15,
+      116
+     ],
+     "pred_norm": [
+      0.8858858858858859,
+      0.9719719719719719
+     ],
+     "raw": "<answer>\n{\"coordinate\": [885,971]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Zuschneiden",
+     "role": "Button",
+     "bbox": [
+      104,
+      100,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.11211211211211211,
+      0.12612612612612611
+     ],
+     "raw": "<answer>\n{\"coordinate\": [112,126]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Spiegeln",
+     "role": "Button",
+     "bbox": [
+      154,
+      150,
+      67,
+      40
+     ],
+     "pred_norm": [
+      0.11311311311311312,
+      0.12612612612612611
+     ],
+     "raw": "<answer>\n{\"coordinate\": [113,126]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Füllen",
+     "role": "Button",
+     "bbox": [
+      352,
+      100,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.2012012012012012,
+      0.17517517517517517
+     ],
+     "raw": "<answer>\n{\"coordinate\": [201,175]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Farbwähler",
+     "role": "Button",
+     "bbox": [
+      352,
+      150,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.6876876876876877,
+      0.15915915915915915
+     ],
+     "raw": "<answer>\n{\"coordinate\": [687,159]}\n</answer>"
+    }
+   ]
+  },
+  "mai-ui-2b+think": {
+   "accuracy": 0.511,
+   "n": 45,
+   "cold_ms": [
+    217,
+    270,
+    421
+   ],
+   "warm_p50_ms": 230.7,
+   "warm_p95_ms": 249.9,
+   "fails": [
+    {
+     "scene": "notepad",
+     "target": "Überschriften",
+     "role": "Button",
+     "bbox": [
+      586,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": [
+      0.07907907907907907,
+      0.03403403403403404
+     ],
+     "raw": "left of the window.</grounding_think>\n<answer>\n{\"coordinate\": [79,34]}\n</answer>"
+    },
+    {
+     "scene": "notepad",
+     "target": "Listen",
+     "role": "Button",
+     "bbox": [
+      657,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": [
+      0.9209209209209209,
+      0.07407407407407407
+     ],
+     "raw": "ner of the window.</grounding_think>\n<answer>\n{\"coordinate\": [920,74]}\n</answer>"
+    },
+    {
+     "scene": "notepad",
+     "target": "Schreibtools",
+     "role": "Button",
+     "bbox": [
+      1375,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": [
+      0.024024024024024024,
+      0.07507507507507508
+     ],
+     "raw": "left of the window.</grounding_think>\n<answer>\n{\"coordinate\": [24,75]}\n</answer>"
+    },
+    {
+     "scene": "notepad",
+     "target": "Neuigkeiten",
+     "role": "Button",
+     "bbox": [
+      1451,
+      53,
+      37,
+      38
+     ],
+     "pred_norm": [
+      0.025025025025025027,
+      0.03003003003003003
+     ],
+     "raw": "left of the window.</grounding_think>\n<answer>\n{\"coordinate\": [25,30]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Wiederholen",
+     "role": "Button",
+     "bbox": [
+      460,
+      43,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.2752752752752753,
+      0.06306306306306306
+     ],
+     "raw": "n the top toolbar.</grounding_think>\n<answer>\n{\"coordinate\": [275,63]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Vergrößern",
+     "role": "Button",
+     "bbox": [
+      1538,
+      955,
+      40,
+      25
+     ],
+     "pred_norm": [
+      0.8438438438438438,
+      0.975975975975976
+     ],
+     "raw": "orner to zoom in.</grounding_think>\n<answer>\n{\"coordinate\": [843,975]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Vertikal stark vergrößern",
+     "role": "Button",
+     "bbox": [
+      1568,
+      813,
+      15,
+      116
+     ],
+     "pred_norm": [
+      0.978978978978979,
+      0.974974974974975
+     ],
+     "raw": "the bottom panel.</grounding_think>\n<answer>\n{\"coordinate\": [978,974]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Zuschneiden",
+     "role": "Button",
+     "bbox": [
+      104,
+      100,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.11711711711711711,
+      0.12412412412412413
+     ],
+     "raw": " the top toolbar.</grounding_think>\n<answer>\n{\"coordinate\": [117,124]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Spiegeln",
+     "role": "Button",
+     "bbox": [
+      154,
+      150,
+      67,
+      40
+     ],
+     "pred_norm": [
+      0.11711711711711711,
+      0.12412412412412413
+     ],
+     "raw": " the top toolbar.</grounding_think>\n<answer>\n{\"coordinate\": [117,124]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Farbwähler",
+     "role": "Button",
+     "bbox": [
+      352,
+      150,
+      40,
+      40
+     ],
+     "pred_norm": [
+      0.7087087087087087,
+      0.15615615615615616
+     ],
+     "raw": "a rainbow circle.</grounding_think>\n<answer>\n{\"coordinate\": [708,156]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Formfüllung",
+     "role": "Button",
+     "bbox": [
+      772,
+      150,
+      67,
+      40
+     ],
+     "pred_norm": [
+      0.2032032032032032,
+      0.17017017017017017
+     ],
+     "raw": " the top toolbar.</grounding_think>\n<answer>\n{\"coordinate\": [203,170]}\n</answer>"
+    },
+    {
+     "scene": "paint",
+     "target": "Palette bearbeiten",
+     "role": "Button",
+     "bbox": [
+      1276,
+      120,
+      50,
+      50
+     ],
+     "pred_norm": [
+      0.09009009009009009,
+      0.06706706706706707
+     ],
+     "raw": "left of the window.</grounding_think>\n<answer>\n{\"coordinate\": [90,67]}\n</answer>"
+    }
+   ]
+  },
+  "qwen3-vl-8b": {
+   "accuracy": 0.0,
+   "n": 45,
+   "cold_ms": [
+    1207,
+    1850,
+    1784
+   ],
+   "warm_p50_ms": 1206.9,
+   "warm_p95_ms": 1286.3,
+   "fails": [
+    {
+     "scene": "notepad",
+     "target": "Minimieren",
+     "role": "Button",
+     "bbox": [
+      1407,
+      1,
+      60,
+      37
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Maximieren",
+     "role": "Button",
+     "bbox": [
+      1467,
+      1,
+      59,
+      37
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Schließen",
+     "role": "Button",
+     "bbox": [
+      1526,
+      1,
+      60,
+      37
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Überschriften",
+     "role": "Button",
+     "bbox": [
+      586,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Listen",
+     "role": "Button",
+     "bbox": [
+      657,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Fett (STRG+B)",
+     "role": "Button",
+     "bbox": [
+      728,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Kursiv (STRG+I)",
+     "role": "Button",
+     "bbox": [
+      768,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Durchgestrichen (STRG+UMSCHALT+X)",
+     "role": "Button",
+     "bbox": [
+      808,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Link (STRG+K)",
+     "role": "Button",
+     "bbox": [
+      848,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Tabelle",
+     "role": "Button",
+     "bbox": [
+      888,
+      52,
+      70,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Formatierung löschen (STRG+LEERTASTE)",
+     "role": "Button",
+     "bbox": [
+      958,
+      52,
+      40,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    },
+    {
+     "scene": "notepad",
+     "target": "Schreibtools",
+     "role": "Button",
+     "bbox": [
+      1375,
+      52,
+      71,
+      40
+     ],
+     "pred_norm": null,
+     "raw": ""
+    }
+   ]
+  }
+ },
+ "describe": {
+  "maternion/mai-ui:2b": {
+   "ms": 287.7,
+   "prompt_ms": 9.8,
+   "gen_tokens": 73,
+   "checks": {
+    "rot+kreis": true,
+    "blau+quadrat": true,
+    "grün+dreieck": true,
+    "REFLEX 42": true
+   },
+   "text": "Auf einem hellgrauen Hintergrund sind drei geometrische Formen – ein roter Kreis links, ein blauer Quadrat mittig und ein grüner Dreieck rechts – nebeneinander angeordnet. Unter den Formen steht der Text „REFLEX 42“ in schwarzer, fetter Schrift."
+  },
+  "qwen3-vl:8b": {
+   "ms": 3994.9,
+   "prompt_ms": 41.3,
+   "gen_tokens": 200,
+   "checks": {
+    "rot+kreis": true,
+    "blau+quadrat": true,
+    "grün+dreieck": true,
+    "REFLEX 42": false
+   },
+   "text": "Auf dem Bild sind drei geometrische Formen: ein roter Kreis links, ein blauer Quadrat in der Mitte und ein grüner Dreieck rechts. Alle Formen sind nebeneinander angeordnet und haben eine feste"
+  }
+ }
+}

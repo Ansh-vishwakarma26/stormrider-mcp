@@ -1,0 +1,129 @@
+{
+ "calc": {
+  "steps": [
+   {
+    "act": {
+     "action": "hotkey",
+     "keys": "escape"
+    },
+    "ok": true,
+    "ms": 72,
+    "method": "sendinput_hotkey",
+    "source": null,
+    "conf": null,
+    "find_ms": null,
+    "error": null
+   },
+   {
+    "act": {
+     "action": "click",
+     "target": "7",
+     "window": "1772032"
+    },
+    "ok": true,
+    "ms": 813,
+    "method": "motor",
+    "source": "vlm+det",
+    "conf": 0.75,
+    "find_ms": 489.5,
+    "error": null
+   },
+   {
+    "act": {
+     "action": "click",
+     "target": "Plus-Taste (+)",
+     "window": "1772032"
+    },
+    "ok": true,
+    "ms": 809,
+    "method": "motor",
+    "source": "vlm+det",
+    "conf": 0.75,
+    "find_ms": 467.6,
+    "error": null
+   },
+   {
+    "act": {
+     "action": "click",
+     "target": "8",
+     "window": "1772032"
+    },
+    "ok": true,
+    "ms": 748,
+    "method": "motor",
+    "source": "vlm+det",
+    "conf": 0.75,
+    "find_ms": 457.4,
+    "error": null
+   },
+   {
+    "act": {
+     "action": "click",
+     "target": "Gleich-Taste (=)",
+     "window": "1772032"
+    },
+    "ok": true,
+    "ms": 1160,
+    "method": "motor",
+    "source": "vlm+det",
+    "conf": 0.75,
+    "find_ms": 553.8,
+    "error": null
+   }
+  ],
+  "read_ms": 123,
+  "read_text": "Rechner Standard Verlauf Speicher 15 MC MR MS CE",
+  "display_has_15": true,
+  "check_15": true,
+  "check_ms": 281
+ },
+ "paint": {
+  "steps": [
+   {
+    "act": {
+     "action": "click",
+     "target": "Pinsel-Werkzeug in der Werkzeugleiste",
+     "window": "3869322"
+    },
+    "ok": true,
+    "ms": 1030,
+    "method": "motor",
+    "source": "vlm+det",
+    "conf": 0.75,
+    "find_ms": 675.3,
+    "error": null
+   },
+   {
+    "act": {
+     "action": "path",
+     "hold": true,
+     "speed": 900
+    },
+    "ok": true,
+    "ms": 1209,
+    "method": "motor",
+    "source": null,
+    "conf": null,
+    "find_ms": null,
+    "error": null
+   },
+   {
+    "act": {
+     "action": "click",
+     "target": "Nicht speichern",
+     "window": "foreground"
+    },
+    "ok": true,
+    "ms": 317,
+    "method": "motor",
+    "source": "ocr",
+    "conf": 0.897,
+    "find_ms": 109.2,
+    "error": null
+   }
+  ],
+  "drawn_square": true,
+  "check_ms": 142,
+  "closed": true
+ }
+}

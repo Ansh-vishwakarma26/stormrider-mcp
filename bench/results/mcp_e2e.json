@@ -1,0 +1,198 @@
+{
+ "tools": [
+  "reflex_state",
+  "reflex_wait_settled",
+  "reflex_wait_change",
+  "reflex_act",
+  "reflex_find",
+  "reflex_read",
+  "reflex_describe",
+  "reflex_check",
+  "reflex_control",
+  "reflex_tree",
+  "reflex_look",
+  "reflex_camera"
+ ],
+ "find_text": {
+  "ms": 352,
+  "source": "ocr",
+  "conf": 1.0,
+  "point": [
+   369,
+   599
+  ],
+  "ok": true
+ },
+ "find_icon": {
+  "ms": 912,
+  "source": "vlm+det",
+  "conf": 0.75,
+  "point": [
+   529,
+   818
+  ],
+  "ok": true
+ },
+ "read": {
+  "ms": 113,
+  "text": "REFLEX MOTOR TEST Ziel 1 Ziel 4 Box Ziel 2 Ziel 3 Ziel 5 Ziel 6 Ablage",
+  "lines": 9
+ },
+ "describe": {
+  "ms": 485,
+  "text": "Die farbigen Formen, die unten im Bild zu sehen sind, sind:\n\n- Orange Rechteck (Box)\n- Rot Stern\n- Blau Dreieck\n- Grün Quadrat\n- Gelb Kreis\n\nDiese Formen befinden sich in der unteren Mitte des Bildes."
+ },
+ "check_true": {
+  "ms": 260,
+  "answer": true
+ },
+ "check_false": {
+  "ms": 280,
+  "answer": false
+ },
+ "act_clicks": [
+  {
+   "target": "Ziel 1",
+   "ok": true,
+   "ms": 779,
+   "method": "motor",
+   "found": {
+    "bbox": [
+     281,
+     309,
+     53,
+     19
+    ],
+    "point": [
+     307,
+     318
+    ],
+    "conf": 1.0,
+    "source": "ocr",
+    "total_ms": 101.4
+   },
+   "error": null,
+   "settled": {
+    "result": "settled",
+    "waited_ms": 0.0,
+    "ui_state": "ready"
+   }
+  },
+  {
+   "target": "Ziel 6",
+   "ok": true,
+   "ms": 454,
+   "method": "motor",
+   "found": {
+    "bbox": [
+     1201,
+     590,
+     55,
+     18
+    ],
+    "point": [
+     1229,
+     599
+    ],
+    "conf": 1.0,
+    "source": "ocr",
+    "total_ms": 105.4
+   },
+   "error": null,
+   "settled": {
+    "result": "settled",
+    "waited_ms": 0.0,
+    "ui_state": "ready"
+   }
+  },
+  {
+   "target": "blaues Dreieck",
+   "ok": false,
+   "ms": 575,
+   "method": null,
+   "found": {
+    "ok": true,
+    "bbox": [
+     700,
+     819,
+     16,
+     16
+    ],
+    "point": [
+     708,
+     827
+    ],
+    "conf": 0.4,
+    "source": "vlm",
+    "ms": 511.1,
+    "detail": {
+     "vlm_point": [
+      708,
+      827
+     ],
+     "mode": "precise",
+     "zoom_moved_px": 7
+    },
+    "window": {
+     "title": "REFLEX MOTOR TEST",
+     "hwnd": 8914456,
+     "rect": [
+      148,
+      140,
+      1450,
+      999
+     ]
+    },
+    "grab_ms": 49.9,
+    "total_ms": 561.0
+   },
+   "error": "found 'blaues Dreieck' only with conf 0.4 < 0.6: verify (reflex_look / reflex_check) or pass min_conf lower / x,y explicitly",
+   "settled": null
+  },
+  {
+   "target": "gelber Kreis",
+   "ok": true,
+   "ms": 795,
+   "method": "motor",
+   "found": {
+    "bbox": [
+     1037,
+     789,
+     63,
+     61
+    ],
+    "point": [
+     1069,
+     820
+    ],
+    "conf": 0.75,
+    "source": "vlm+det",
+    "total_ms": 560.9
+   },
+   "error": null,
+   "settled": {
+    "result": "settled",
+    "waited_ms": 0.0,
+    "ui_state": "ready"
+   }
+  }
+ ],
+ "act_drag": {
+  "ok": true,
+  "ms": 1021,
+  "method": "motor",
+  "error": null
+ },
+ "window_clicks": [
+  "Ziel 1",
+  "Ziel 6",
+  "gelber Kreis"
+ ],
+ "window_drag": {
+  "box_center": [
+   1139.0,
+   642.0
+  ],
+  "in_zone": true
+ }
+}

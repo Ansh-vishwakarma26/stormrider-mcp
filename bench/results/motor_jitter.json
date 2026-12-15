@@ -1,0 +1,40 @@
+{
+ "plain": {
+  "ticks": 217,
+  "p50_ms": 8.33,
+  "p99_ms": 8.34,
+  "max_ms": 8.58,
+  "late_pct": 0.0
+ },
+ "boost": {
+  "ticks": 217,
+  "p50_ms": 8.33,
+  "p99_ms": 8.33,
+  "max_ms": 8.34,
+  "late_pct": 0.0
+ },
+ "grab": {
+  "ticks": 217,
+  "p50_ms": 7.46,
+  "p99_ms": 91.07,
+  "max_ms": 97.22,
+  "late_pct": 24.1,
+  "grab_fps": 14.3
+ },
+ "boost+grab": {
+  "ticks": 217,
+  "p50_ms": 7.5,
+  "p99_ms": 89.99,
+  "max_ms": 99.39,
+  "late_pct": 24.5,
+  "grab_fps": 14.7
+ },
+ "proc+grab": {
+  "ticks": 217,
+  "p50_ms": 8.33,
+  "p99_ms": 8.34,
+  "max_ms": 8.35,
+  "late_pct": 0.0,
+  "grab_fps": 16.5
+ }
+}
