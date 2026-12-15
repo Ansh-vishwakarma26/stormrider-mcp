@@ -94,6 +94,38 @@ tree/act/look tools still work and `reflex_find` & co. report `vision unavailabl
 Knobs: `REFLEX_HUB_PYTHON`, `REFLEX_VLM_MODEL`, `REFLEX_OLLAMA`, `REFLEX_DETECTOR`, `REFLEX_MOTOR=0`,
 `REFLEX_VISION_WARMUP=0`.
 
+## Talk to your PC: built-in agent + voice mode (preview)
+
+No MCP client needed: Stormrider can bring its own agent, with the model of your choice.
+
+```powershell
+$env:OPENROUTER_API_KEY = "..."     # or OPENAI_API_KEY / GEMINI_API_KEY / ANTHROPIC_API_KEY, or none for Ollama
+stormrider agent "open the calculator and compute 23 * 47" --model openrouter:anthropic/claude-sonnet-4.5
+stormrider voice --model openrouter:anthropic/claude-sonnet-4.5 --lang en    # hold F9, speak, release
+```
+
+| `--model` | provider | key (environment variable) |
+|---|---|---|
+| `openrouter:<model>` | [OpenRouter](https://openrouter.ai/models), hundreds of models | `OPENROUTER_API_KEY` |
+| `openai:<model>` | OpenAI | `OPENAI_API_KEY` |
+| `gemini:<model>` | Google Gemini | `GEMINI_API_KEY` |
+| `anthropic:<model>` | Anthropic Claude | `ANTHROPIC_API_KEY` |
+| `ollama:<model>` | local [Ollama](https://ollama.com) (default `ollama:qwen3-vl:8b`) | none |
+| `lmstudio:<model>` | local LM Studio server | none |
+| `openai-compat:<model>` | any OpenAI-compatible server | `STORMRIDER_BASE_URL`, `STORMRIDER_API_KEY` |
+
+Set `STORMRIDER_MODEL` once instead of passing `--model` every time.
+
+- **Voice mode** needs the extra packages: `pip install "stormrider-mcp[voice]"` (or
+  `uvx --from "stormrider-mcp[voice]" stormrider voice ...`). Hold the push-to-talk key (`--key`, default F9) while you
+  speak. Speech recognition runs locally with faster-whisper (`--whisper small` by default, GPU if available) and the
+  answer is read aloud with the Windows voice (`--no-speak` to turn that off). Your audio never leaves the PC; the
+  transcribed text goes to the model you chose.
+- The built-in agent uses the same tools and safety as the MCP server (moving the mouse pauses it, Esc Esc stops
+  it), works on compact text results and is never given the webcam or screenshots.
+- Speed depends on the model: a cloud model answers in about a second per step, a local 8B model on a single GPU
+  takes 15–20 s per step.
+
 ## Architecture
 
 ```
@@ -263,8 +295,9 @@ synthetic frames; changed-region look crop verified (320×216 crop).
 - [x] Local vision layer (`reflex_find/read/describe/check`, `reflex_act target=…`) + 120 Hz motor
 - [ ] **`reflex_do`** — hand the hub a whole plan ("2, 3, ×, 4, 7, =, then check the display"), executed in real
       time with one model round-trip instead of seven
-- [ ] **Standalone mode** — push-to-talk voice → local STT → a planner model inside the hub (Ollama or API key):
-      a fully local Skydive-style assistant, no external agent needed
+- [x] **Built-in agent + voice mode** (preview) — `stormrider agent` / `stormrider voice`, any model via OpenRouter,
+      OpenAI, Gemini, Anthropic or local Ollama/LM Studio, push-to-talk with local speech-to-text
+- [ ] Voice: act while you are still talking (streaming speech recognition + early planning)
 - [ ] **macOS and Linux** ports (capture, accessibility tree, input, OCR backends)
 - [ ] DXGI Desktop Duplication capture, multi-monitor regions
 - [ ] Bigger benchmark: more apps, languages, dark/light themes, head-to-head vs. screenshot computer use

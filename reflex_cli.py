@@ -205,6 +205,12 @@ def main(argv=None) -> int:
     if argv[:1] == ["setup"]:  # own option parser (see reflex_setup.py)
         import reflex_setup
         return reflex_setup.run(argv[1:])
+    if argv[:1] == ["agent"]:
+        import reflex_agent
+        return reflex_agent.run(argv[1:])
+    if argv[:1] == ["voice"]:
+        import reflex_voice
+        return reflex_voice.run(argv[1:])
     p = argparse.ArgumentParser(prog="stormrider-mcp", description="Change-gated screen watcher for computer-use agents")
     sub = p.add_subparsers(dest="cmd")
 
@@ -237,6 +243,8 @@ def main(argv=None) -> int:
     cam.add_argument("--timeout-ms", type=int, default=6000)
     cam.set_defaults(fn=cmd_camera)
 
+    sub.add_parser("agent", help="let a model of your choice (OpenRouter, OpenAI, Gemini, Anthropic, Ollama) do a desktop task")
+    sub.add_parser("voice", help="talk to your PC: push-to-talk, local speech recognition, spoken answers")
     sub.add_parser("setup", help="download the local vision models (Ollama grounding model + icon detector)")
     sub.add_parser("mcp", help="run the MCP stdio server").set_defaults(fn=cmd_mcp)
 

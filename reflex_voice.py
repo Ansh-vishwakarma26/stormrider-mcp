@@ -1,0 +1,157 @@
+"""Talk to your PC: push-to-talk -> local speech-to-text -> Stormrider agent -> spoken answer.
+
+    stormrider voice --model openrouter:anthropic/claude-sonnet-4.5
+    stormrider voice --model ollama:qwen3-vl:8b --key f9 --lang de
+
+Hold the push-to-talk key (default F9) while you speak, release to send. Speech recognition runs locally
+(faster-whisper, GPU if available, else CPU); the answer is spoken with the Windows voice. Audio never
+leaves the PC; only the transcribed text goes to the model you chose. Esc Esc stops the agent as usual,
+Ctrl+C ends voice mode.
+
+Needs: pip install "stormrider-mcp[voice]"  (faster-whisper + sounddevice)
+"""
+
+from __future__ import annotations
+
+import ctypes
+import os
+import sys
+import time
+from typing import Any, Dict, List, Optional
+
+SAMPLE_RATE = 16000
+KEYS = {**{f"f{i}": 0x6F + i for i in range(1, 13)}, "rctrl": 0xA3, "ralt": 0xA5, "capslock": 0x14,
+        "scrolllock": 0x91, "pause": 0x13, "insert": 0x2D}
+
+
+# ------------------------------------------------------------------ speech to text
+class Transcriber:
+    def __init__(self, model: str = "small", language: Optional[str] = None, device: str = "auto"):
+        from faster_whisper import WhisperModel
+        self.language = language
+        self.model, self.device = None, None
+        tries = [("cuda", "float16"), ("cpu", "int8")] if device == "auto" else [(device, "int8" if device == "cpu" else "float16")]
+        last: Optional[Exception] = None
+        for dev, ct in tries:
+            try:
+                m = WhisperModel(model, device=dev, compute_type=ct)
+                import numpy as np
+                list(m.transcribe(np.zeros(SAMPLE_RATE // 2, np.float32), beam_size=1)[0])  # loads CUDA libs now
+                self.model, self.device = m, dev
+                break
+            except Exception as e:  # missing CUDA/cuDNN DLLs -> fall back to CPU
+                last = e
+        if self.model is None:
+            raise RuntimeError(f"could not load whisper model {model!r}: {last}")
+
+    def __call__(self, audio) -> str:
+        segs, _info = self.model.transcribe(audio, language=self.language, beam_size=1, vad_filter=True,
+                                            condition_on_previous_text=False)
+        return " ".join(s.text.strip() for s in segs).strip()
+
+
+# ------------------------------------------------------------------ text to speech (Windows SAPI)
+class Speaker:
+    def __init__(self, language: Optional[str] = None, enabled: bool = True):
+        self.voice = None
+        if not enabled or os.name != "nt":
+            return
+        try:
+            import win32com.client
+            self.voice = win32com.client.Dispatch("SAPI.SpVoice")
+            want = {"de": ("german", "deutsch"), "en": ("english",), "fr": ("french",), "es": ("spanish",)}.get(
+                (language or "").lower(), ())
+            if want:
+                for v in self.voice.GetVoices():
+                    if any(w in v.GetDescription().lower() for w in want):
+                        self.voice.Voice = v
+                        break
+        except Exception:
+            self.voice = None
+
+    def say(self, text: str) -> None:
+        if self.voice and text:
+            try:
+                self.voice.Speak(text)
+            except Exception:
+                pass
+
+
+# ------------------------------------------------------------------ push-to-talk recording
+def key_down(vk: int) -> bool:
+    return bool(ctypes.windll.user32.GetAsyncKeyState(vk) & 0x8000)
+
+
+def record_while_held(vk: int, max_s: float = 60.0):
+    import numpy as np
+    import sounddevice as sd
+    chunks: List[Any] = []
+    with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="float32",
+                        callback=lambda data, frames, t, status: chunks.append(data.copy())):
+        t0 = time.time()
+        while key_down(vk) and time.time() - t0 < max_s:
+            time.sleep(0.02)
+    return np.concatenate(chunks)[:, 0] if chunks else np.zeros(0, np.float32)
+
+
+def run(argv: Optional[List[str]] = None) -> int:
+    import argparse
+    p = argparse.ArgumentParser(prog="stormrider voice", description="talk to your PC (push-to-talk)")
+    p.add_argument("--model", "-m", default=None, help="provider:model for the agent (see `stormrider agent -h`)")
+    p.add_argument("--key", default="f9", help=f"push-to-talk key: {', '.join(KEYS)} (default f9)")
+    p.add_argument("--lang", default=None, help="speech language, e.g. de or en (default: auto-detect)")
+    p.add_argument("--whisper", default="small", help="whisper model: tiny, base, small, medium, large-v3 (default small)")
+    p.add_argument("--no-speak", action="store_true", help="print answers only, do not read them aloud")
+    a = p.parse_args(argv)
+
+    if os.name != "nt":
+        print("voice mode is Windows-only for now")
+        return 2
+    vk = KEYS.get(a.key.lower())
+    if vk is None:
+        print(f"unknown key {a.key!r}; choose one of {', '.join(KEYS)}")
+        return 2
+    try:
+        import sounddevice  # noqa: F401
+        import faster_whisper  # noqa: F401
+    except ImportError:
+        print('voice mode needs extra packages:  pip install "stormrider-mcp[voice]"\n'
+              '  (with uvx:  uvx --from "stormrider-mcp[voice]" stormrider voice)')
+        return 2
+
+    import reflex_agent
+    from reflex_llm import LLMError
+    try:
+        agent = reflex_agent.Agent(a.model, on_event=reflex_agent.print_events)
+    except LLMError as e:
+        print(f"error: {e}")
+        return 2
+    print(f"[voice] loading speech recognition ({a.whisper}) ...", flush=True)
+    stt = Transcriber(a.whisper, a.lang)
+    speaker = Speaker(a.lang, enabled=not a.no_speak)
+    print(f"[voice] ready: hold {a.key.upper()} and speak, release to send. Model {agent.llm.name}, "
+          f"speech on {stt.device}. Esc Esc stops an action, Ctrl+C quits.", flush=True)
+    try:
+        while True:
+            while not key_down(vk):
+                time.sleep(0.03)
+            print("[voice] listening ...", flush=True)
+            audio = record_while_held(vk)
+            if len(audio) < SAMPLE_RATE * 0.3:
+                continue
+            t0 = time.time()
+            text = stt(audio)
+            if not text:
+                print("[voice] (nothing understood)", flush=True)
+                continue
+            print(f"[you] {text}   ({time.time() - t0:.1f} s)", flush=True)
+            res = agent.run(text)
+            print(f"[stormrider] {res['text']}   ({res['steps']} steps, {res.get('seconds')} s)", flush=True)
+            speaker.say(res["text"])
+    except KeyboardInterrupt:
+        print("\n[voice] bye")
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run())
