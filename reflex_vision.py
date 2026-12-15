@@ -124,6 +124,19 @@ class Ocr:
         return {"text": res.text, "lines": lines, "text_angle": res.text_angle}
 
 
+def _text_in_box(ocr: Dict[str, Any], box, pad: int = 4) -> str:
+    """OCR words whose centre lies inside box [x, y, w, h] (+pad), joined."""
+    x, y, w, h = box
+    out = []
+    for ln in ocr["lines"]:
+        for wd in ln["words"]:
+            wx, wy, ww, wh = wd["bbox"]
+            cx, cy = wx + ww / 2, wy + wh / 2
+            if x - pad <= cx <= x + w + pad and y - pad <= cy <= y + h + pad:
+                out.append(wd["text"])
+    return " ".join(out)
+
+
 def ocr_match(ocr: Dict[str, Any], query: str, min_score: float = 0.86):
     """Best OCR span (1..n consecutive words) for the query. Returns (bbox, score) or (None, 0)."""
     q = _norm(query)
@@ -311,6 +324,7 @@ def find(img: Image.Image, query: str, uia_nodes: Optional[List[Dict[str, Any]]]
         if engine("det"):
             det_f = _POOL.submit(engine("det"), img)
 
+    ocr = None
     if "ocr" in layers and engine("ocr"):
         ocr = ocr_cache if ocr_cache is not None else engine("ocr")(img)
         bbox, s = ocr_match(ocr, query)
@@ -339,6 +353,19 @@ def find(img: Image.Image, query: str, uia_nodes: Optional[List[Dict[str, Any]]]
         extra = {"vlm_point": [round(v) for v in p], "mode": mode}
         if moved is not None:
             extra["zoom_moved_px"] = moved
+        # Text cross-check: if the chosen spot carries text that is only a near-miss of the query
+        # ("Speichern" for "Nicht speichern", "Save" for "Don't save"), it is very likely the wrong
+        # button. Push it below the act gate instead of clicking it.
+        if ocr is not None:
+            bx = box[:4] if box else [p[0] - 8, p[1] - 8, 16, 16]
+            seen = _text_in_box(ocr, bx)
+            if seen:
+                extra["box_text"] = seen[:60]
+                t = _norm(seen)
+                s = difflib.SequenceMatcher(None, q, t).ratio()
+                if s < 0.8 and t and (t in q or q in t):
+                    conf = min(conf, 0.3)
+                    extra["text_mismatch"] = round(s, 2)
         if box:
             return _result(box[:4], conf, "vlm+det", t0, snapped_inside=inside, **extra)
         return _result([p[0] - 8, p[1] - 8, 16, 16], conf, "vlm", t0, **extra)

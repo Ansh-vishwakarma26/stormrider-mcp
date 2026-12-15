@@ -7,6 +7,14 @@ mouse to take over, press **Esc Esc** to stop.
 
 > An open alternative to ChatGPT Skydive-style live computer use — but as an engine any agent can plug into.
 
+<p align="center">
+  <img src="docs/demo_calculator.gif" width="48%" alt="Claude Code computes 23 × 47 in the Windows Calculator through Stormrider">
+  <img src="docs/demo_paint.gif" width="48%" alt="Claude Code draws a circle in Paint through Stormrider">
+</p>
+<p align="center"><sub>Real time, unedited: Claude Code (headless, only the Stormrider MCP tools) computes 23 × 47 = 1,081
+in 11 s, and draws a circle in Paint in 20 s — most of that is the model thinking. Recorded with
+<code>bench/demo_record.py</code>.</sub></p>
+
 ```
  task: "In the calculator, compute 7 + 8"          (measured run, dark-mode Windows Calculator)
  reflex_act target="7"       ✓ 0.9 s  found by local vision, smooth 120 Hz move, click, waits until the UI settles

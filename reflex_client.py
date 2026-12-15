@@ -127,6 +127,12 @@ def ensure_hub(port: Optional[int] = None, spawn: bool = True, wait_s: float = 1
         venv = os.path.join(here, ".venv", "Scripts" if os.name == "nt" else "bin",
                             "python.exe" if os.name == "nt" else "python")
         py = venv if os.path.isfile(venv) else sys.executable
+    if os.name == "nt":
+        # a venv's python.exe is a launcher: detached, the real interpreter behind it opens a visible console
+        # window (which also shows up in screenshots). pythonw.exe never creates one.
+        pyw = os.path.join(os.path.dirname(py), "pythonw.exe")
+        if os.path.basename(py).lower() == "python.exe" and os.path.isfile(pyw):
+            py = pyw
     cmd = [py, script, "--port", str(p)]
     flags = 0
     for name in ("DETACHED_PROCESS", "CREATE_NO_WINDOW", "CREATE_NEW_PROCESS_GROUP"):
