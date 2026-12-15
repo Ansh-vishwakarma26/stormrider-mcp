@@ -38,6 +38,7 @@ import time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Optional
 from urllib.parse import parse_qs, urlparse
 
 _HERE = Path(__file__).resolve().parent
@@ -319,6 +320,10 @@ class Hub:
             if not ok:
                 return {"ok": False, "blocked": "needs_confirmation",
                         "error": "risky action not confirmed (denied or timeout)"}
+        if action in ("type", "hotkey") and not node_id:
+            guard = self._ensure_key_window(reflex_act, body.get("window"))
+            if guard is not None:
+                return guard
         win_before = reflex_act.foreground_title()
         self.watcher.changed_tiles_since_reset(reset=True)
         t0 = time.perf_counter()
@@ -349,6 +354,32 @@ class Hub:
         res["diff"] = diff
         res["window"] = {"before": win_before, "after": win_after, "new_window": win_after != win_before}
         return res
+
+    def _ensure_key_window(self, reflex_act, window) -> Optional[dict]:
+        """type/hotkey with window=<title|hwnd>: keystrokes go to the foreground window, so make sure it is that
+        window (focus it if needed) or refuse. Without window the keys go to whatever is in front (old behaviour)."""
+        w = str(window or "").strip()
+        if not w or w.lower() in ("foreground", "screen"):
+            return None
+        try:
+            import ctypes
+            import reflex_tree
+            _root, hwnd, title = reflex_tree._resolve_window(w)
+            if not hwnd:
+                return {"ok": False, "blocked": "window_not_found",
+                        "error": f"no visible window matches {w!r}; keys were not sent"}
+            u32 = ctypes.windll.user32
+            root_of = lambda h: int(u32.GetAncestor(ctypes.c_void_p(h), 2) or h)  # GA_ROOT
+            if root_of(int(u32.GetForegroundWindow() or 0)) != root_of(int(hwnd)):
+                reflex_act.focus_window(int(hwnd))
+                time.sleep(0.15)
+            if root_of(int(u32.GetForegroundWindow() or 0)) != root_of(int(hwnd)):
+                return {"ok": False, "blocked": "wrong_window",
+                        "error": f"could not bring {title or w!r} to the front; keys were not sent",
+                        "foreground": reflex_act.foreground_title()}
+        except Exception as exc:
+            return {"ok": False, "blocked": "wrong_window", "error": f"window check failed: {exc!r}; keys were not sent"}
+        return None
 
     @staticmethod
     def _coords(body, node):

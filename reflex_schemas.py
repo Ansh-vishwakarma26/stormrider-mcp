@@ -62,7 +62,7 @@ SCHEMAS: List[Dict[str, Any]] = [
         {
             "action": {"type": "string", "enum": ["click", "double_click", "right_click", "type", "hotkey", "scroll", "drag", "move", "path", "focus_window"]},
             "target": {"type": "string", "description": "describe what to act on (text or visual description); alternative to id / x,y"},
-            "window": {"type": "string", "description": "where to look for target: 'foreground' (default), 'screen', hwnd or title substring"},
+            "window": {"type": "string", "description": "where to look for target: 'foreground' (default), 'screen', hwnd or title substring. For type/hotkey: the window the keys must go to - the hub focuses it first and refuses (blocked: wrong_window) if it cannot. Recommended for every type/hotkey."},
             "min_conf": {"type": "number", "description": "minimum find confidence to act on a target (default 0.6)"},
             "points": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "polyline for action=path, screen px"},
             "hold": {"type": "boolean", "description": "path: hold the left button (draw/drag) - default true"},

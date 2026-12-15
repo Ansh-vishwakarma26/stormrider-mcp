@@ -74,6 +74,8 @@ def _step_to_act(step: Dict[str, Any], window: str, min_conf: Any) -> Dict[str, 
         body = {"action": "scroll", "direction": str(step["scroll"]), "amount": int(step.get("amount", 3))}
     else:
         raise ValueError(f"unknown step {step!r}")
+    if body.get("action") in ("type", "hotkey") and window not in ("foreground", "screen", ""):
+        body.setdefault("window", window)  # plan-level window: keys only go there
     if body.get("target"):
         body.setdefault("window", window)
         if min_conf is not None:
