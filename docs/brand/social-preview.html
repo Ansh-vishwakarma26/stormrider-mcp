@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { width: 1280px; height: 640px; overflow: hidden; background: #0c1918; }
+  .card { position: relative; width: 1280px; height: 640px; overflow: hidden;
+    background:
+      radial-gradient(520px 420px at 205px 320px, rgba(255, 191, 0, .13), transparent 65%),
+      radial-gradient(900px 380px at 900px 700px, rgba(47, 213, 201, .10), transparent 70%),
+      radial-gradient(700px 300px at 850px 120px, rgba(255, 107, 26, .10), transparent 70%),
+      #0c1918;
+    font-family: "Cascadia Mono", "Cascadia Code", Consolas, monospace; color: #f3ebda; }
+  .scan { position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
+  .frame { position: absolute; inset: 22px; border: 1px solid rgba(243, 235, 218, .14); border-radius: 6px; }
+  .bar { position: absolute; left: 22px; right: 22px; top: 22px; height: 34px; border-bottom: 1px solid rgba(243, 235, 218, .14);
+         display: flex; align-items: center; padding: 0 16px; gap: 9px; font-size: 14px; color: #a9b8b3; background: #152422; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #2a3c39; }
+  .bar span.t { margin-left: 10px; }
+  .emblem { position: absolute; left: 40px; top: 124px; width: 352px; height: 352px; image-rendering: pixelated;
+            filter: drop-shadow(0 0 26px rgba(255, 191, 0, .35)); }
+  .right { position: absolute; left: 404px; top: 142px; width: 840px; }
+  pre.word { margin: 0; font-size: 16.6px; line-height: 1.08; font-weight: 700; letter-spacing: 0;
+             text-shadow: 0 0 16px rgba(255, 107, 26, .35); }
+  .r1 { color: #ffa064; } .r2 { color: #ff8c4a; } .r3 { color: #ff6b1a; }
+  .tag { margin-top: 30px; font-size: 27px; color: #f3ebda; font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-weight: 600; }
+  .tag b { color: #2fd5c9; font-weight: 600; }
+  .feat { margin-top: 22px; font-size: 17px; color: #a9b8b3; line-height: 1.75; }
+  .feat .k { color: #2fd5c9; }
+  .prompt { position: absolute; left: 56px; bottom: 58px; font-size: 18px; color: #a9b8b3; }
+  .prompt .p { color: #ff6b1a; } .prompt .c { color: #f3ebda; }
+  .cursor { display: inline-block; width: 10px; height: 20px; background: #2fd5c9; vertical-align: -3px; margin-left: 4px; }
+</style></head>
+<body><div class="card">
+  <div class="frame"></div>
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="t">stormrider-mcp — local · MIT</span></div>
+  <img class="emblem" src="logo.png" alt="">
+  <div class="right">
+<pre class="word"><span class="r1">███████╗████████╗ ██████╗ ██████╗ ███╗   ███╗██████╗ ██╗██████╗ ███████╗██████╗
+██╔════╝╚══██╔══╝██╔═══██╗██╔══██╗████╗ ████║██╔══██╗██║██╔══██╗██╔════╝██╔══██╗</span>
+<span class="r2">███████╗   ██║   ██║   ██║██████╔╝██╔████╔██║██████╔╝██║██║  ██║█████╗  ██████╔╝
+╚════██║   ██║   ██║   ██║██╔══██╗██║╚██╔╝██║██╔══██╗██║██║  ██║██╔══╝  ██╔══██╗</span>
+<span class="r3">███████║   ██║   ╚██████╔╝██║  ██║██║ ╚═╝ ██║██║  ██║██║██████╔╝███████╗██║  ██║
+╚══════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝╚═════╝ ╚══════╝╚═╝  ╚═╝</span></pre>
+    <div class="tag">Real-time eyes and hands for <b>AI agents</b>.</div>
+    <div class="feat">
+      <span class="k">▸</span> sees the screen &nbsp;·&nbsp; finds any button by description<br>
+      <span class="k">▸</span> 120 Hz human-like mouse &nbsp;·&nbsp; verifies every step<br>
+      <span class="k">▸</span> local models, no cloud screenshots &nbsp;·&nbsp; any MCP client
+    </div>
+  </div>
+  <div class="prompt"><span class="p">❯</span> <span class="c">github.com/makersradar/stormrider-mcp</span><span class="cursor"></span></div>
+  <div class="scan"></div>
+</div></body></html>

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/social-preview.png" alt="Stormrider: real-time eyes and hands for AI agents" width="100%"></p>
+
 # Stormrider — real-time eyes and hands for AI agents
 
 **Open-source, local computer use for any MCP agent.** Stormrider lets Claude Code, Cursor, Codex, Gemini CLI or
