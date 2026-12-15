@@ -394,6 +394,11 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="stormrider-mcp-widget", description="Always-on-top pill for stormrider-mcp")
     p.add_argument("--port", type=int, default=int(os.environ.get("REFLEX_HUB_PORT", DEFAULT_PORT)))
     args = p.parse_args(argv)
+    if os.name == "nt":  # one pill per hub port: a second start (manual or by the hub) just exits
+        import ctypes
+        _mutex = ctypes.windll.kernel32.CreateMutexW(None, False, f"Local\\stormrider-widget-{args.port}")
+        if ctypes.windll.kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+            return 0
     return ReflexWidget(port=args.port).run()
 
 

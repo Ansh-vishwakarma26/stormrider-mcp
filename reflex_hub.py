@@ -601,6 +601,28 @@ class Hub:
         if self.vision is not None and os.environ.get("REFLEX_VISION_WARMUP", "1") != "0":
             self.vision.warmup_async()
         self.event("hub", f"started pid {os.getpid()} on :{self.port}")
+        if os.environ.get("REFLEX_WIDGET", "1") != "0":
+            self._spawn_widget()
+
+    def _spawn_widget(self) -> None:
+        """Show the pill (status, pause/stop/resume, confirmations). The widget itself refuses to run twice."""
+        try:
+            import subprocess
+            from pathlib import Path as _P
+            exe = sys.executable
+            if os.name == "nt":
+                w = _P(exe).with_name("pythonw.exe")
+                exe = str(w) if w.is_file() else exe
+            script = str(_P(__file__).resolve().with_name("reflex_widget.py"))
+            flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0  # DETACHED_PROCESS | NEW_PROCESS_GROUP
+            kw = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+            try:
+                subprocess.Popen([exe, script, "--port", str(self.port)], creationflags=flags | 0x01000000, **kw)
+            except OSError:
+                subprocess.Popen([exe, script, "--port", str(self.port)], creationflags=flags, **kw)
+            self.event("hub", "widget started")
+        except Exception as exc:
+            self.event("hub", f"widget not started: {exc!r}")
 
     def shutdown(self) -> None:
         try:
