@@ -304,7 +304,8 @@ class Hub:
                 body = dict(body, points=rel(body.get("points") or []) if body.get("points") else None,
                             strokes=[rel(st) for st in body.get("strokes") or []] or None)
             else:
-                body = dict(body, x=found["point"][0], y=found["point"][1], label=body.get("label") or target)
+                body = dict(body, x=found["point"][0], y=found["point"][1],
+                            _preview_bbox=found.get("bbox"), label=body.get("label") or target)
         node_id = body.get("id")
         rec = self.tree_records.get(str(node_id)) if node_id else None
         node = rec["node"] if rec else None
@@ -486,9 +487,11 @@ class Hub:
             x, y = self._coords(body, node)
             motor = self._motor()
             if motor is not None:
+                act.preview_target(x, y, body.get("_preview_bbox") or (node or {}).get("bbox"))
                 return self._motor_call(motor.click, x, y, "right" if action == "right_click" else "left",
                                         double=(action == "double_click"))
-            return act.click(x, y, "right" if action == "right_click" else "left", double=(action == "double_click"))
+            return act.click(x, y, "right" if action == "right_click" else "left",
+                             double=(action == "double_click"), bbox=body.get("_preview_bbox") or (node or {}).get("bbox"))
         if action == "move":
             x, y = self._coords(body, node)
             motor = self._motor()

@@ -144,8 +144,9 @@ def _tap_vk(vk: int, hold_s: float = 0.01) -> None:
 # Public actions
 # --------------------------------------------------------------------------
 
-def click(x: float, y: float, button: str = "left", double: bool = False) -> Dict[str, Any]:
+def click(x: float, y: float, button: str = "left", double: bool = False, *, bbox=None) -> Dict[str, Any]:
     set_dpi_aware()
+    preview_target(x, y, bbox)
     down = MOUSEEVENTF_RIGHTDOWN if button == "right" else MOUSEEVENTF_LEFTDOWN
     up = MOUSEEVENTF_RIGHTUP if button == "right" else MOUSEEVENTF_LEFTUP
     _move_abs(x, y)
@@ -159,6 +160,15 @@ def click(x: float, y: float, button: str = "left", double: bool = False) -> Dic
         time.sleep(0.035)
         _mouse(up)
     return {"ok": True, "method": "sendinput_click", "x": x, "y": y}
+
+
+def preview_target(x: float, y: float, bbox=None) -> None:
+    """Show the optional preview without interrupting input if it is unavailable."""
+    try:
+        import reflex_overlay
+        reflex_overlay.show_target(x, y, bbox)
+    except Exception:
+        pass
 
 
 def drag(x1: float, y1: float, x2: float, y2: float, duration_ms: int = 500, steps: int = 24) -> Dict[str, Any]:
