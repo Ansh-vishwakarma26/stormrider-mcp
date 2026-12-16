@@ -148,6 +148,7 @@ def run(argv: Optional[List[str]] = None) -> int:
     except LLMError as e:
         print(f"error: {e}")
         return 2
+    print("[voice] work in progress - feedback welcome: github.com/makersradar/stormrider-mcp/issues/4", flush=True)
     print(f"[voice] loading speech recognition ({a.whisper}) ...", flush=True)
     stt = Transcriber(a.whisper, a.lang)
     speaker = Speaker(a.lang, enabled=not a.no_speak)

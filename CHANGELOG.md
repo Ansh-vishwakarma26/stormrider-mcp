@@ -1,14 +1,15 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.0 (unreleased, work in progress on the `voice-mode` branch)
 
 ### New
 - **`reflex_do`**: run a whole plan in one tool call (`click`, `type`, `hotkey`, `scroll`, `wait_ms`, `check`, `read`,
   or full `reflex_act` args). Same find → 120 Hz motor → settle path and safety gate as `reflex_act`; stops at the
   first failed step. Typing 23 × 47 = into the Windows Calculator and checking the display: one call, ~6.7 s.
-- **Built-in agent (preview)**: `stormrider agent "task" --model provider:model` with OpenRouter, OpenAI, Gemini,
-  Anthropic, Ollama, LM Studio or any OpenAI-compatible server. Keys from environment variables only.
-- **Voice mode (preview)**: `stormrider voice` — push-to-talk (F9), local speech recognition with faster-whisper
+- **Built-in agent (WIP)**: `stormrider agent "task" --model provider:model` with OpenRouter, OpenAI, Gemini,
+  Anthropic, Ollama, LM Studio or any OpenAI-compatible server. Keys from environment variables only;
+  README explains the OpenRouter setup.
+- **Voice mode (WIP)**: `stormrider voice` — push-to-talk (F9), local speech recognition with faster-whisper
   (`large-v3-turbo` on an NVIDIA GPU, `small` on CPU), answers spoken with the Windows voice. Extras:
   `stormrider-mcp[voice]`, `stormrider-mcp[voice-gpu]`.
 - The hub starts the **widget** automatically (`REFLEX_WIDGET=0` to opt out); the widget runs once per hub.

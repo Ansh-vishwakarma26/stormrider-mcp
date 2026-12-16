@@ -94,7 +94,12 @@ tree/act/look tools still work and `reflex_find` & co. report `vision unavailabl
 Knobs: `REFLEX_HUB_PYTHON`, `REFLEX_VLM_MODEL`, `REFLEX_OLLAMA`, `REFLEX_DETECTOR`, `REFLEX_MOTOR=0`,
 `REFLEX_VISION_WARMUP=0`.
 
-## Talk to your PC: built-in agent + voice mode (preview)
+## Talk to your PC: built-in agent + voice mode (work in progress)
+
+> **WIP:** the built-in agent and voice mode live on the `voice-mode` branch and are not in a PyPI release yet.
+> Commands, defaults and flags may still change. Tested so far: local Ollama models on Windows Calculator tasks and
+> voice from synthetic speech; real-microphone push-to-talk and cloud models still need wider testing. Feedback
+> welcome in [issue #4](https://github.com/makersradar/stormrider-mcp/issues/4).
 
 No MCP client needed: Stormrider can bring its own agent, with the model of your choice.
 
@@ -115,6 +120,36 @@ stormrider voice --model openrouter:anthropic/claude-sonnet-4.5 --lang en    # h
 | `openai-compat:<model>` | any OpenAI-compatible server | `STORMRIDER_BASE_URL`, `STORMRIDER_API_KEY` |
 
 Set `STORMRIDER_MODEL` once instead of passing `--model` every time.
+
+### Using OpenRouter (one key, many models)
+
+[OpenRouter](https://openrouter.ai) gives you hundreds of models (Claude, GPT, Gemini, Qwen, Llama, …) behind one key
+and one bill. It is the easiest way to run the agent without a strong GPU, and if you already use OpenRouter in another
+agent (for example Hermes), the same key works here.
+
+1. Create a key at [openrouter.ai/keys](https://openrouter.ai/keys) and add credit (or use a free model).
+2. Store it as a user environment variable once, then open a new terminal:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable("OPENROUTER_API_KEY", "<your key>", "User")
+   ```
+
+   Stormrider reads keys only from environment variables; it never writes them to disk or to its logs.
+3. Pick a model that supports **tool calling**: on [openrouter.ai/models](https://openrouter.ai/models) filter by
+   *Tools*. Pass its id with the `openrouter:` prefix and, optionally, make it the default:
+
+   ```powershell
+   stormrider agent "open the calculator and compute 23 * 47" --model openrouter:anthropic/claude-sonnet-4.5
+   [Environment]::SetEnvironmentVariable("STORMRIDER_MODEL", "openrouter:google/gemini-2.5-flash", "User")
+   stormrider voice --lang de
+   ```
+
+   Fast, cheap models are usually enough for clicking and typing; larger models plan multi-step tasks more reliably.
+
+**What goes to the cloud:** your task (or the transcribed speech; the audio itself stays local) and the tool results:
+text read from the windows the agent works in, button labels, window titles. The agent never sends screenshots or the
+webcam. OpenRouter and the model provider see that text, so do not let a cloud agent work in windows with secrets, or
+use a local model (`ollama:…`) for those tasks.
 
 - **Voice mode** needs the extra packages: `pip install "stormrider-mcp[voice]"` (or
   `uvx --from "stormrider-mcp[voice]" stormrider voice ...`). Hold the push-to-talk key (`--key`, default F9) while you

@@ -244,7 +244,7 @@ def main(argv=None) -> int:
     cam.set_defaults(fn=cmd_camera)
 
     sub.add_parser("agent", help="let a model of your choice (OpenRouter, OpenAI, Gemini, Anthropic, Ollama) do a desktop task")
-    sub.add_parser("voice", help="talk to your PC: push-to-talk, local speech recognition, spoken answers")
+    sub.add_parser("voice", help="(WIP) talk to your PC: push-to-talk, local speech recognition, spoken answers")
     sub.add_parser("setup", help="download the local vision models (Ollama grounding model + icon detector)")
     sub.add_parser("mcp", help="run the MCP stdio server").set_defaults(fn=cmd_mcp)
 
