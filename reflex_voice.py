@@ -103,16 +103,45 @@ def key_down(vk: int) -> bool:
     return bool(ctypes.windll.user32.GetAsyncKeyState(vk) & 0x8000)
 
 
-def record_while_held(vk: int, max_s: float = 60.0):
+def list_mics() -> List[str]:
+    import sounddevice as sd
+    out = []
+    for i, d in enumerate(sd.query_devices()):
+        if d["max_input_channels"] > 0:
+            out.append(f"{i:3d}  {d['name']}  ({sd.query_hostapis(d['hostapi'])['name']})")
+    return out
+
+
+def resolve_mic(mic: Optional[str]) -> Optional[int]:
+    """--mic: device index or part of its name (e.g. "USB Audio CODEC"); None = Windows default input."""
+    if not mic:
+        return None
+    import sounddevice as sd
+    if str(mic).isdigit():
+        return int(mic)
+    needle = str(mic).lower()
+    hits = [(d["hostapi"], i) for i, d in enumerate(sd.query_devices())
+            if d["max_input_channels"] > 0 and needle in d["name"].lower()]
+    if not hits:
+        raise ValueError(f"no microphone matches {mic!r}; see `stormrider voice --mic list`")
+    return min(hits)[1]  # lowest host API first (MME on Windows: most compatible)
+
+
+def record_while_held(vk: int, max_s: float = 60.0, device: Optional[int] = None):
     import numpy as np
     import sounddevice as sd
+    rate = int(sd.query_devices(device, "input")["default_samplerate"])  # record at the device rate ...
     chunks: List[Any] = []
-    with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="float32",
+    with sd.InputStream(samplerate=rate, channels=1, dtype="float32", device=device,
                         callback=lambda data, frames, t, status: chunks.append(data.copy())):
         t0 = time.time()
         while key_down(vk) and time.time() - t0 < max_s:
             time.sleep(0.02)
-    return np.concatenate(chunks)[:, 0] if chunks else np.zeros(0, np.float32)
+    audio = np.concatenate(chunks)[:, 0] if chunks else np.zeros(0, np.float32)
+    if rate != SAMPLE_RATE and len(audio):  # ... and resample to 16 kHz for Whisper
+        n = int(len(audio) * SAMPLE_RATE / rate)
+        audio = np.interp(np.linspace(0, len(audio) - 1, n), np.arange(len(audio)), audio).astype(np.float32)
+    return audio
 
 
 def run(argv: Optional[List[str]] = None) -> int:
@@ -124,6 +153,8 @@ def run(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--whisper", default="auto", help="whisper model: auto (large-v3-turbo on an NVIDIA GPU, small on CPU), "
                                                       "tiny, base, small, medium, large-v3-turbo")
     p.add_argument("--no-speak", action="store_true", help="print answers only, do not read them aloud")
+    p.add_argument("--mic", default=None, help="microphone: index or part of its name, e.g. \"USB Audio CODEC\" "
+                                               "(default: Windows default input); --mic list shows all")
     a = p.parse_args(argv)
 
     if os.name != "nt":
@@ -141,6 +172,17 @@ def run(argv: Optional[List[str]] = None) -> int:
               '  (with uvx:  uvx --from "stormrider-mcp[voice]" stormrider voice)')
         return 2
 
+    if a.mic == "list":
+        print("\n".join(list_mics()))
+        return 0
+    try:
+        mic = resolve_mic(a.mic)
+    except ValueError as e:
+        print(f"error: {e}")
+        return 2
+    import sounddevice as sd
+    mic_name = sd.query_devices(mic, "input")["name"]
+
     import reflex_agent
     from reflex_llm import LLMError
     try:
@@ -153,13 +195,13 @@ def run(argv: Optional[List[str]] = None) -> int:
     stt = Transcriber(a.whisper, a.lang)
     speaker = Speaker(a.lang, enabled=not a.no_speak)
     print(f"[voice] ready: hold {a.key.upper()} and speak, release to send. Model {agent.llm.name}, "
-          f"speech: {stt.name} on {stt.device}. Esc Esc stops an action, Ctrl+C quits.", flush=True)
+          f"speech: {stt.name} on {stt.device}, mic: {mic_name}. Esc Esc stops an action, Ctrl+C quits.", flush=True)
     try:
         while True:
             while not key_down(vk):
                 time.sleep(0.03)
             print("[voice] listening ...", flush=True)
-            audio = record_while_held(vk)
+            audio = record_while_held(vk, device=mic)
             if len(audio) < SAMPLE_RATE * 0.3:
                 continue
             t0 = time.time()
