@@ -46,4 +46,4 @@ stormrider-mcp = "reflex_mcp:serve"   # the MCP stdio server (what uvx / MCP cli
 stormrider = "reflex_cli:main"         # hub, widget, doctor, bench, ...
 
 [tool.setuptools]
-py-modules = ["reflex_core", "reflex_gdi", "reflex_camera", "reflex_client", "reflex_hub", "reflex_safety", "reflex_tree", "reflex_act", "reflex_widget", "reflex_schemas", "reflex_mcp", "reflex_cli", "reflex_vision", "reflex_motor", "reflex_hub_vision", "reflex_setup", "reflex_llm", "reflex_agent", "reflex_voice"]
+py-modules = ["reflex_core", "reflex_gdi", "reflex_camera", "reflex_client", "reflex_hub", "reflex_safety", "reflex_tree", "reflex_act", "reflex_widget", "reflex_schemas", "reflex_mcp", "reflex_cli", "reflex_vision", "reflex_motor", "reflex_hub_vision", "reflex_setup", "reflex_llm", "reflex_agent", "reflex_voice", "reflex_tts_qwen"]

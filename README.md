@@ -167,6 +167,14 @@ use a local model (`ollama:…`) for those tasks.
   On slow PCs use `--whisper base` (~0.4 s on CPU, ~190 MB). The heavy part is the *agent model*: a cloud model
   (OpenRouter, OpenAI, Gemini, Anthropic) costs your PC nothing, the default local model (4B) needs ~4 GB of VRAM while it runs.
   Ollama unloads it after 5 idle minutes (`STORMRIDER_KEEP_ALIVE`). Without a strong GPU, use a cloud model.
+- **Natural local voice (optional, NVIDIA GPU):** `stormrider setup --tts qwen` installs
+  [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-2.0) with
+  [faster-qwen3-tts](https://github.com/andimarafioti/faster-qwen3-tts) (MIT, CUDA graphs) into its own environment
+  (`%LOCALAPPDATA%\stormrider-mcp\tts-qwen`, ~5 GB, PyTorch never enters Stormrider's own environment). `stormrider
+  voice` then speaks with it automatically (`--tts qwen|windows`, `--voice serena`). Measured on an RTX 4090: first
+  audio after ~0.2 s, ~4x faster than real time, 2.2 GB VRAM (capped at 3 GB, `STORMRIDER_TTS_VRAM_GB`), loading
+  ~15 s at start. Without it, or if it fails, answers use the Windows voice. Choose the microphone with
+  `--mic "USB Audio"` (`--mic list` shows all).
 - The built-in agent uses the same tools and safety as the MCP server (moving the mouse pauses it, Esc Esc stops
   it), works on compact text results and is never given the webcam or screenshots.
 - Speed depends on the model. Measured on Windows Calculator tasks (RTX 4090), local models at 8k context:

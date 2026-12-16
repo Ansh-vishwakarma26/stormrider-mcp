@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+from pathlib import Path
 import sys
 import time
 from typing import Any, Dict, List, Optional
@@ -71,7 +72,59 @@ class Transcriber:
         return " ".join(s.text.strip() for s in segs).strip()
 
 
-# ------------------------------------------------------------------ text to speech (Windows SAPI)
+# ------------------------------------------------------------------ text to speech
+class QwenSpeaker:
+    """Natural local voice: Qwen3-TTS in its own environment (`stormrider setup --tts qwen`), streamed by a worker
+    process (reflex_tts_qwen.py). Starts loading at once; the first say() waits until it is ready."""
+
+    def __init__(self, python: str, language: Optional[str], voice: str = "serena"):
+        import subprocess
+        import tempfile
+        self.language, self.voice, self.ready, self.info = language, voice, False, {}
+        log = Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "stormrider-mcp" / "tts-qwen.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        env = dict(os.environ, STORMRIDER_TTS_VOICE=voice)
+        self.proc = subprocess.Popen([python, str(Path(__file__).resolve().parent / "reflex_tts_qwen.py")],
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(log, "w"),
+                                     text=True, encoding="utf-8", env=env,
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+    def _read(self) -> dict:
+        import json
+        while True:
+            line = self.proc.stdout.readline()
+            if not line:
+                return {"ok": False, "error": "voice process ended"}
+            try:
+                return json.loads(line)
+            except ValueError:
+                continue  # not a protocol line
+
+    def wait_ready(self) -> bool:
+        if not self.ready and self.proc.poll() is None:
+            self.info = self._read()
+            self.ready = bool(self.info.get("ready"))
+        return self.ready
+
+    def say(self, text: str) -> bool:
+        import json
+        if not text or not self.wait_ready():
+            return False
+        try:
+            self.proc.stdin.write(json.dumps({"text": text, "speaker": self.voice, "language": self.language}) + "\n")
+            self.proc.stdin.flush()
+            return bool(self._read().get("ok"))
+        except OSError:
+            return False
+
+    def close(self) -> None:
+        try:
+            self.proc.stdin.close()
+            self.proc.wait(timeout=10)
+        except Exception:
+            self.proc.kill()
+
+
 class Speaker:
     def __init__(self, language: Optional[str] = None, enabled: bool = True):
         self.voice = None
@@ -96,6 +149,23 @@ class Speaker:
                 self.voice.Speak(text)
             except Exception:
                 pass
+
+
+def make_speaker(kind: str, language: Optional[str], voice: str, enabled: bool = True):
+    """--tts auto: Qwen3-TTS when `stormrider setup --tts qwen` was run, else the Windows voice."""
+    if not enabled:
+        return Speaker(language, enabled=False), "off"
+    if kind in ("auto", "qwen"):
+        try:
+            import reflex_setup
+            py = reflex_setup.tts_qwen_python()
+        except Exception:
+            py = None
+        if py:
+            return QwenSpeaker(str(py), language, voice), f"qwen3-tts ({voice})"
+        if kind == "qwen":
+            print("[voice] Qwen3-TTS is not set up; run: stormrider setup --tts qwen   (using the Windows voice)")
+    return Speaker(language), "windows"
 
 
 # ------------------------------------------------------------------ push-to-talk recording
@@ -153,6 +223,10 @@ def run(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--whisper", default="auto", help="whisper model: auto (large-v3-turbo on an NVIDIA GPU, small on CPU), "
                                                       "tiny, base, small, medium, large-v3-turbo")
     p.add_argument("--no-speak", action="store_true", help="print answers only, do not read them aloud")
+    p.add_argument("--tts", default="auto", choices=["auto", "qwen", "windows"],
+                   help="voice output: qwen = natural local voice (stormrider setup --tts qwen, NVIDIA GPU), "
+                        "windows = built-in Windows voice, auto = qwen if set up (default)")
+    p.add_argument("--voice", default="serena", help="Qwen3-TTS speaker (default serena)")
     p.add_argument("--mic", default=None, help="microphone: index or part of its name, e.g. \"USB Audio CODEC\" "
                                                "(default: Windows default input); --mic list shows all")
     a = p.parse_args(argv)
@@ -193,9 +267,10 @@ def run(argv: Optional[List[str]] = None) -> int:
     print("[voice] work in progress - feedback welcome: github.com/makersradar/stormrider-mcp/issues/4", flush=True)
     print(f"[voice] loading speech recognition ({a.whisper}) ...", flush=True)
     stt = Transcriber(a.whisper, a.lang)
-    speaker = Speaker(a.lang, enabled=not a.no_speak)
+    speaker, tts_name = make_speaker(a.tts, a.lang, a.voice, enabled=not a.no_speak)
+    fallback = Speaker(a.lang, enabled=not a.no_speak) if isinstance(speaker, QwenSpeaker) else None
     print(f"[voice] ready: hold {a.key.upper()} and speak, release to send. Model {agent.llm.name}, "
-          f"speech: {stt.name} on {stt.device}, mic: {mic_name}. Esc Esc stops an action, Ctrl+C quits.", flush=True)
+          f"speech: {stt.name} on {stt.device}, mic: {mic_name}, voice: {tts_name}. Esc Esc stops an action, Ctrl+C quits.", flush=True)
     try:
         while True:
             while not key_down(vk):
@@ -212,9 +287,13 @@ def run(argv: Optional[List[str]] = None) -> int:
             print(f"[you] {text}   ({time.time() - t0:.1f} s)", flush=True)
             res = agent.run(text)
             print(f"[stormrider] {res['text']}   ({res['steps']} steps, {res.get('seconds')} s)", flush=True)
-            speaker.say(res["text"])
+            if speaker.say(res["text"]) is False and fallback is not None:
+                fallback.say(res["text"])  # Qwen voice failed -> Windows voice
     except KeyboardInterrupt:
         print("\n[voice] bye")
+    finally:
+        if isinstance(speaker, QwenSpeaker):
+            speaker.close()
         return 0
 
 

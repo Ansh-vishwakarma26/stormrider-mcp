@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Voice mode: natural local voice with Qwen3-TTS (`stormrider setup --tts qwen`, NVIDIA GPU; own environment,
+  streamed, first audio ~0.2 s, VRAM capped at 3 GB); `--tts`, `--voice`; Windows voice stays the fallback.
+- Voice mode: `--mic` picks the microphone (name or index, `--mic list`).
+- README: OpenRouter example `anthropic/claude-haiku-5.5` (the old Gemini id no longer exists there).
+
 ## 0.4.0
 
 ### New

@@ -3,6 +3,7 @@
     stormrider setup              # both steps, asks before downloading
     stormrider setup --yes        # no questions (CI, scripts)
     stormrider setup --skip-ollama | --skip-detector | --force
+    stormrider setup --tts qwen   # optional: natural local voice for `stormrider voice` (NVIDIA GPU, ~5 GB disk)
 
 1. GUI-grounding model (MAI-UI 2B) via Ollama: `ollama pull maternion/mai-ui:2b`.
    Ollama itself is not installed for you: https://ollama.com/download (or `winget install Ollama.Ollama`).
@@ -10,6 +11,8 @@
    them to ONNX in a throw-away environment (Ultralytics + CPU PyTorch, removed afterwards), into
    %LOCALAPPDATA%\\stormrider-mcp\\models\\omniparser\\icon_detect\\model.onnx. The weights are never bundled with
    Stormrider; you download them from the original source under their license.
+3. Optional (--tts qwen): Qwen3-TTS (Apache-2.0) with faster-qwen3-tts (MIT) in its own environment
+   %LOCALAPPDATA%\\stormrider-mcp\\tts-qwen (PyTorch with CUDA), used by `stormrider voice --tts qwen`.
 """
 
 from __future__ import annotations
@@ -163,6 +166,69 @@ def setup_detector(yes: bool, force: bool = False, dest: Optional[Path] = None) 
         shutil.rmtree(work, ignore_errors=True)
 
 
+TTS_QWEN_DEPS = ["faster-qwen3-tts==0.5.4", "transformers==5.15.1", "sounddevice", "soundfile"]
+TORCH_CUDA_INDEX = "https://download.pytorch.org/whl/cu128"
+
+
+def tts_qwen_env() -> Path:
+    if os.environ.get("STORMRIDER_TTS_QWEN_ENV"):
+        return Path(os.environ["STORMRIDER_TTS_QWEN_ENV"])
+    base = os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()
+    return Path(base) / "stormrider-mcp" / "tts-qwen"
+
+
+def tts_qwen_python() -> Optional[Path]:
+    py = _venv_python(tts_qwen_env())
+    return py if py.exists() else None
+
+
+def setup_tts_qwen(yes: bool, force: bool = False) -> bool:
+    """Own venv with CUDA PyTorch + faster-qwen3-tts, then a test sentence (downloads the model, ~2 GB)."""
+    if not shutil.which("nvidia-smi"):
+        _say("Qwen3-TTS needs an NVIDIA GPU (nvidia-smi not found); skipped. `stormrider voice` uses the Windows voice.")
+        return False
+    venv = tts_qwen_env()
+    if tts_qwen_python() and not force:
+        _say(f"Qwen3-TTS environment already there: {venv}")
+    else:
+        if not _ask(f"Install Qwen3-TTS (PyTorch with CUDA, ~5 GB) into {venv}?", yes):
+            return False
+        uv = shutil.which("uv")
+        if uv:
+            subprocess.run([uv, "venv", "-q", "--python", "3.12", str(venv)], check=True)
+            pip = [uv, "pip", "install", "-q", "--python", str(_venv_python(venv))]
+        else:
+            subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+            pip = [str(_venv_python(venv)), "-m", "pip", "install", "-q"]
+        _say("installing PyTorch (CUDA) ...")
+        subprocess.run([*pip, "torch", "--index-url", TORCH_CUDA_INDEX], check=True)
+        _say("installing faster-qwen3-tts ...")
+        subprocess.run([*pip, *TTS_QWEN_DEPS], check=True)
+    _say("loading the voice model and saying a test sentence (first time downloads ~2 GB) ...")
+    worker = Path(__file__).resolve().parent / "reflex_tts_qwen.py"
+    p = subprocess.Popen([str(_venv_python(venv)), str(worker)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+    import json
+    try:
+        ready = json.loads(p.stdout.readline() or "{}")
+        if not ready.get("ready"):
+            _say(f"Qwen3-TTS did not start: {ready.get('error') or 'unknown error'}")
+            return False
+        p.stdin.write(json.dumps({"text": "Hallo, ich bin Stormrider. Die Sprachausgabe ist bereit.",
+                                  "language": "de"}) + "\n")
+        p.stdin.flush()
+        done = json.loads(p.stdout.readline() or "{}")
+        _say(f"Qwen3-TTS ready: loaded in {ready.get('load_s')} s, {ready.get('vram_gb')} GB VRAM, "
+             f"first audio after {done.get('first_ms')} ms. Use: stormrider voice --tts qwen")
+        return bool(done.get("ok"))
+    finally:
+        try:
+            p.stdin.close()
+            p.wait(timeout=20)
+        except Exception:
+            p.kill()
+
+
 def _restart_hub() -> None:
     try:
         import reflex_client
@@ -181,7 +247,11 @@ def run(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--skip-detector", action="store_true")
     p.add_argument("--force", action="store_true", help="re-create the icon detector even if present")
     p.add_argument("--dest", default=None, help=argparse.SUPPRESS)
+    p.add_argument("--tts", choices=["qwen"], default=None,
+                   help="only set up a local voice for `stormrider voice`: qwen = Qwen3-TTS (NVIDIA GPU)")
     a = p.parse_args(argv)
+    if a.tts == "qwen":
+        return 0 if setup_tts_qwen(a.yes, a.force) else 1
     ok = True
     if not a.skip_ollama:
         ok &= setup_ollama(a.yes)
