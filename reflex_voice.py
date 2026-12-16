@@ -111,10 +111,19 @@ class QwenSpeaker:
         if not text or not self.wait_ready():
             return False
         try:
-            self.proc.stdin.write(json.dumps({"text": text, "speaker": self.voice, "language": self.language}) + "\n")
-            self.proc.stdin.flush()
-            return bool(self._read().get("ok"))
-        except OSError:
+            for attempt in (1, 2):  # one retry: a failed audio device or a hiccup should not cost the voice
+                self.proc.stdin.write(json.dumps({"text": text, "speaker": self.voice, "language": self.language}) + "\n")
+                self.proc.stdin.flush()
+                res = self._read()
+                if res.get("ok"):
+                    return True
+                print(f"[voice] qwen3-tts failed ({res.get('error', '?')}){' - retrying' if attempt == 1 else ''}",
+                      flush=True)
+                if self.proc.poll() is not None:
+                    break
+            return False
+        except OSError as e:
+            print(f"[voice] qwen3-tts failed ({e})", flush=True)
             return False
 
     def close(self) -> None:

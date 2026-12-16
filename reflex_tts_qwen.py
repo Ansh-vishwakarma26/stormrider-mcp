@@ -65,6 +65,7 @@ def main() -> int:
         line = line.strip()
         if not line:
             continue
+        stream = None
         try:
             req = json.loads(line)
             text = str(req.get("text") or "").strip()
@@ -89,6 +90,14 @@ def main() -> int:
             _out({"ok": True, "first_ms": round(first * 1000) if first is not None else None,
                   "seconds": round(time.perf_counter() - t, 2)})
         except Exception as e:  # keep serving; the caller falls back to another voice if needed
+            import traceback
+            traceback.print_exc()  # goes to the log (stderr)
+            try:
+                if stream is not None:
+                    stream.abort()
+                    stream.close()
+            except Exception:
+                pass
             _out({"ok": False, "error": f"{type(e).__name__}: {e}"})
     return 0
 
