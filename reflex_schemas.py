@@ -78,7 +78,7 @@ SCHEMAS: List[Dict[str, Any]] = [
             "to": {"type": "array", "items": {"type": "number"}, "description": "drag end [x,y]"},
             "duration_ms": {"type": "integer", "description": "drag duration (default 500)"},
             "risky": {"type": "boolean", "description": "force a confirmation prompt"},
-            "hwnd": {"type": "integer", "description": "target window for focus_window"},
+            "hwnd": {"type": "integer", "description": "target window for focus_window (or pass window=<title>)"},
         },
         ["action"],
     ),

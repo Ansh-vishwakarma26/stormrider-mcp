@@ -471,8 +471,13 @@ class Hub:
                             int(body.get("duration_ms") or 500))
         if action == "focus_window":
             hwnd = body.get("hwnd")
+            if hwnd is None and str(body.get("window") or "").strip() not in ("", "foreground", "screen"):
+                import reflex_tree
+                _root, hwnd, _title = reflex_tree._resolve_window(str(body["window"]))
+                if not hwnd:
+                    return {"ok": False, "error": f"no visible window matches {body['window']!r}"}
             if hwnd is None:
-                return {"ok": False, "error": "focus_window needs hwnd"}
+                return {"ok": False, "error": "focus_window needs hwnd or window=<title>"}
             return act.focus_window(int(hwnd))
         return {"ok": False, "error": f"unknown action {action!r}"}
 

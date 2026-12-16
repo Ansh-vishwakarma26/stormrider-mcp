@@ -58,6 +58,41 @@ def _result_text(res: Dict[str, Any]) -> str:
     return text
 
 
+# words in window titles that say nothing about which app it is
+_TITLE_NOISE = {"mozilla", "microsoft", "google", "windows", "neuer", "neues", "new", "tab", "window", "fenster",
+                "untitled", "unbenannt", "privates", "private", "browsing", "and", "und", "the", "der", "die", "das"}
+
+
+def _app_words(title: str) -> List[str]:
+    """Words that name the app of a window title: 'Spotify – Neuer Tab — Mozilla Firefox' -> ['firefox'] plus the
+    page part words. The last ' - ' / ' — ' segment is usually the app; all parts count, noise words are dropped."""
+    words = re.findall(r"[\w\-]{3,}", (title or "").lower())
+    return [w for w in words if w not in _TITLE_NOISE and not w.isdigit()]
+
+
+def _fg_root_hwnd() -> int:
+    try:
+        import ctypes
+        u32 = ctypes.windll.user32
+        h = int(u32.GetForegroundWindow() or 0)
+        return int(u32.GetAncestor(ctypes.c_void_p(h), 2) or h) if h else 0
+    except Exception:
+        return 0
+
+
+def _top_level_hwnds() -> set:
+    try:
+        import ctypes
+        from ctypes import wintypes
+        found = set()
+        cb = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)(
+            lambda h, _l: found.add(int(h)) or True)
+        ctypes.windll.user32.EnumWindows(cb, 0)
+        return found
+    except Exception:
+        return set()
+
+
 class Agent:
     def __init__(self, model: Optional[str] = None, max_steps: int = 30,
                  on_event: Optional[Callable[[str, Dict[str, Any]], None]] = None):
@@ -67,6 +102,8 @@ class Agent:
         self.tools = agent_tools()
         self.allowed = {t["name"] for t in self.tools}
         self.history: List[Dict[str, Any]] = []  # keeps context across turns (voice conversation)
+        self._opened: set = set()        # hwnds of windows this agent opened (typing allowed there, across turns)
+        self._before_launch: set = set()  # top-level windows that existed when the agent pressed the Windows key
 
     def run(self, task: str) -> Dict[str, Any]:
         reflex_client.ensure_hub()
@@ -77,7 +114,7 @@ class Agent:
         t0, steps, nudges = time.time(), 0, 0
         self._touched: List[str] = []   # windows this run has worked with (typing is only allowed there)
         self._task = task
-        self._after_win_key = False
+        self._after_win_key, self._launch_hwnd = False, None
         acted, verified, grounding = False, True, 0
         self._last_window = "foreground"
         for steps in range(1, self.max_steps + 1):
@@ -170,11 +207,24 @@ class Agent:
     def _typing_guard(self, name: str, args: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Keystrokes go to the foreground window. Allow them only into a window the task names, a window this
         run opened itself, or the Start menu right after the Windows key."""
-        if not self._types(name, args) or self._after_win_key:
+        if not self._types(name, args):
             return None
         fg = (reflex_act.foreground_title() or "").strip()
         low = fg.lower()
-        if fg and (any(t and (t in low or low in t) for t in self._touched) or (len(low) >= 3 and low in self._task.lower())):
+        hwnd = _fg_root_hwnd()
+        if self._after_win_key:  # launching an app: keys may go to the Start menu / search that the Windows key opened
+            if self._launch_hwnd in (None, hwnd):
+                self._launch_hwnd = hwnd
+                return None
+            self._after_win_key = False  # something else is in front now: normal rules
+        if hwnd and self._before_launch and hwnd not in self._before_launch:
+            self._opened.add(hwnd)  # a window that appeared after the agent launched an app via the Windows key
+        if hwnd and hwnd in self._opened:
+            return None
+        said = " ".join([self._task] + [m["content"] for m in self.history if m.get("role") == "user"]).lower()
+        if fg and (any(t and (t in low or low in t) for t in self._touched)
+                   or (len(low) >= 3 and low in said)
+                   or any(re.search(r"\b" + re.escape(w) + r"\b", said) for w in _app_words(fg))):
             return None
         return {"ok": False, "blocked": "foreground_not_confirmed", "foreground": fg[:80],
                 "error": "keystrokes would go to a window that this task does not name and that you did not open. "
@@ -185,8 +235,11 @@ class Agent:
         """Typing is allowed into windows the task names or windows this run opened itself. Clicking into some
         other window does NOT make it a typing target (that let a model type into an unrelated document)."""
         if name == "reflex_act":
-            self._after_win_key = args.get("action") == "hotkey" and str(args.get("keys", "")).lower() == "win" \
-                                  and not res.get("isError")
+            if args.get("action") == "hotkey" and str(args.get("keys", "")).lower() == "win" and not res.get("isError"):
+                self._after_win_key, self._launch_hwnd = True, None
+                self._before_launch = _top_level_hwnds()
+            elif args.get("action") not in ("type", "hotkey", "wait_ms") or res.get("isError"):
+                self._after_win_key = False  # a click or failed step ends the launch sequence
         elif name == "reflex_do":
             self._after_win_key = False
         if res.get("isError") or name not in ("reflex_act", "reflex_do"):
