@@ -47,7 +47,9 @@ SCHEMAS: List[Dict[str, Any]] = [
     _schema(
         "reflex_act",
         "Perform ONE UI action, then return the settled result + a short diff (no follow-up reflex_look needed). "
-        "Actions: click | double_click | right_click | type | hotkey | scroll | drag | focus_window. "
+        "Actions: click | double_click | right_click | type | hotkey | scroll | drag | focus_window | launch. "
+        "launch app='Paint' starts an app via the Start menu and returns once its window is in front "
+        "(hwnd, title) - use it instead of win/type/enter. "
         "Targets: an id from the last reflex_tree call (preferred: UIA patterns Invoke/Value.SetValue/Toggle/Select, "
         "fallback SendInput at bbox centre) or x,y screen pixels (physical px). "
         "type uses text (+ optional id), hotkey uses keys ('ctrl+s'), scroll uses direction+amount, "
@@ -55,16 +57,20 @@ SCHEMAS: List[Dict[str, Any]] = [
         "target: describe the element instead of giving id/x,y (works in ANY app, also without a UIA tree): "
         "visible text ('Speichern', 'Weiter zur Zahlung') or a visual description for icons ('Papierkorb-Symbol', "
         "'blue play button top left'); the hub finds it (reflex_find) and acts only if confidence ≥ min_conf (0.6). "
-        "move / path (points:[[x,y],…], hold=true draws/drags along them) and click/drag run on a 120 Hz motor with "
+        "move / path (points:[[x,y],…], hold=true draws/drags along them; strokes:[[[x,y],…],…] draws several lines in "
+        "one call; with target='Zeichenfläche' the coordinates are fractions 0..1 of that element's box, so a drawing "
+        "lands on the canvas without knowing pixels) and click/drag run on a 120 Hz motor with "
         "smooth human-like moves. "
         "Every call passes the safety layer: user input pauses, 2x Esc stops, risky labels (Senden/Löschen/Kaufen/"
         "Bezahlen/Send/Delete/Buy/Pay) or risky=true need a Ja/Nein confirmation in the widget (timeout = No).",
         {
-            "action": {"type": "string", "enum": ["click", "double_click", "right_click", "type", "hotkey", "scroll", "drag", "move", "path", "focus_window"]},
+            "action": {"type": "string", "enum": ["click", "double_click", "right_click", "type", "hotkey", "scroll", "drag", "move", "path", "focus_window", "launch"]},
+            "app": {"type": "string", "description": "launch: app name as typed into the Start menu ('Paint', 'Rechner')"},
+            "strokes": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}}, "description": "path: several polylines drawn one after another (button released between them)"},
             "target": {"type": "string", "description": "describe what to act on (text or visual description); alternative to id / x,y"},
             "window": {"type": "string", "description": "where to look for target: 'foreground' (default), 'screen', hwnd or title substring. For type/hotkey: the window the keys must go to - the hub focuses it first and refuses (blocked: wrong_window) if it cannot. Recommended for every type/hotkey."},
             "min_conf": {"type": "number", "description": "minimum find confidence to act on a target (default 0.6)"},
-            "points": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "polyline for action=path, screen px"},
+            "points": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "polyline for action=path: screen px, or fractions 0..1 of target's box when target is given"},
             "hold": {"type": "boolean", "description": "path: hold the left button (draw/drag) - default true"},
             "speed": {"type": "number", "description": "path speed px/s (default 1200)"},
             "id": {"type": "string", "description": "element id from the last reflex_tree call"},

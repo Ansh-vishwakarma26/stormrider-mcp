@@ -285,7 +285,7 @@ class Hub:
         found = None
         target = str(body.get("target") or "").strip()
         if target and not body.get("id") and body.get("x") is None and action in (
-                "click", "double_click", "right_click", "type", "move", "scroll"):
+                "click", "double_click", "right_click", "type", "move", "scroll", "path"):
             if self.vision is None:
                 return {"ok": False, "error": "target needs the vision layer (unavailable)"}
             found = self.vision.find(target, window=body.get("window", "foreground"),
@@ -298,7 +298,13 @@ class Hub:
                         "error": f"found {target!r} only with conf {found.get('conf')} < {min_conf}: verify "
                                  "(reflex_look / reflex_check) or pass min_conf lower / x,y explicitly",
                         "found": found}
-            body = dict(body, x=found["point"][0], y=found["point"][1], label=body.get("label") or target)
+            if action == "path":  # points/strokes are fractions 0..1 of the target's box (e.g. a canvas)
+                bx, by, bw, bh = [float(v) for v in found["bbox"]]
+                rel = lambda pl: [[bx + float(q[0]) * bw, by + float(q[1]) * bh] for q in pl]
+                body = dict(body, points=rel(body.get("points") or []) if body.get("points") else None,
+                            strokes=[rel(st) for st in body.get("strokes") or []] or None)
+            else:
+                body = dict(body, x=found["point"][0], y=found["point"][1], label=body.get("label") or target)
         node_id = body.get("id")
         rec = self.tree_records.get(str(node_id)) if node_id else None
         node = rec["node"] if rec else None
@@ -354,6 +360,62 @@ class Hub:
         res["diff"] = diff
         res["window"] = {"before": win_before, "after": win_after, "new_window": win_after != win_before}
         return res
+
+    @staticmethod
+    def _fg_info():
+        import ctypes
+        from ctypes import wintypes
+        u32, k32 = ctypes.windll.user32, ctypes.windll.kernel32
+        h = int(u32.GetForegroundWindow() or 0)
+        if not h:
+            return 0, "", ""
+        h = int(u32.GetAncestor(ctypes.c_void_p(h), 2) or h)
+        buf = ctypes.create_unicode_buffer(512)
+        u32.GetWindowTextW(ctypes.c_void_p(h), buf, 512)
+        pid = wintypes.DWORD()
+        u32.GetWindowThreadProcessId(ctypes.c_void_p(h), ctypes.byref(pid))
+        exe = ""
+        hp = k32.OpenProcess(0x1000, False, pid.value)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if hp:
+            n = wintypes.DWORD(512)
+            pbuf = ctypes.create_unicode_buffer(512)
+            if k32.QueryFullProcessImageNameW(hp, 0, pbuf, ctypes.byref(n)):
+                exe = pbuf.value.rsplit("\\", 1)[-1].lower()
+            k32.CloseHandle(hp)
+        return h, buf.value, exe
+
+    _SHELL_EXES = {"searchhost.exe", "startmenuexperiencehost.exe", "searchapp.exe", "shellexperiencehost.exe",
+                   "explorer.exe"}
+
+    def _launch(self, act, app: str, timeout_s: float) -> dict:
+        """Start an app the way a person does (Windows key, type its name, Enter) and wait until its window is in
+        front. One call instead of four model steps; the keys only ever go to the Start menu / search."""
+        if not app:
+            return {"ok": False, "error": "launch needs app=<name as in the Start menu>"}
+        before, _t, _e = self._fg_info()
+        act.hotkey("win")
+        t = time.time()
+        while time.time() - t < 3:  # wait for the Start menu / search to be in front
+            time.sleep(0.1)
+            _h, _ti, exe = self._fg_info()
+            if exe in self._SHELL_EXES and _h != before:
+                break
+        else:
+            return {"ok": False, "error": "the Start menu did not open; nothing was typed"}
+        time.sleep(0.25)
+        act.type_text(app)
+        time.sleep(0.8)  # search results
+        if self._fg_info()[2] not in self._SHELL_EXES:
+            return {"ok": False, "error": "the Start menu closed before Enter; not pressing Enter"}
+        act.hotkey("enter")
+        t = time.time()
+        while time.time() - t < timeout_s:
+            time.sleep(0.15)
+            h, title, exe = self._fg_info()
+            if h and h != before and exe not in self._SHELL_EXES and title:
+                return {"ok": True, "app": app, "hwnd": h, "title": title, "exe": exe,
+                        "launch_ms": round((time.time() - t) * 1000)}
+        return {"ok": False, "error": f"no new window in front {timeout_s:.0f} s after launching {app!r}"}
 
     def _ensure_key_window(self, reflex_act, window) -> Optional[dict]:
         """type/hotkey with window=<title|hwnd>: keystrokes go to the foreground window, so make sure it is that
@@ -434,14 +496,21 @@ class Hub:
                 return {"ok": False, "error": "move needs the motor process"}
             return self._motor_call(motor.move_to, x, y)
         if action == "path":
-            pts = body.get("points") or []
-            if len(pts) < 2:
-                return {"ok": False, "error": "path needs points: [[x,y], ...] (≥2)"}
+            strokes = [st for st in (body.get("strokes") or ([body["points"]] if body.get("points") else [])) if st]
+            if not strokes or any(len(st) < 2 for st in strokes):
+                return {"ok": False, "error": "path needs points: [[x,y], ...] (≥2) or strokes: [[[x,y],…], …]"}
             motor = self._motor()
             if motor is None:
                 return {"ok": False, "error": "path needs the motor process"}
-            return self._motor_call(motor.path, [(float(p[0]), float(p[1])) for p in pts],
-                                    speed=float(body.get("speed") or 1200), hold=bool(body.get("hold", True)))
+            for st in strokes:  # several strokes in one call: a whole drawing without one model step per line
+                res = self._motor_call(motor.path, [(float(q[0]), float(q[1])) for q in st],
+                                       speed=float(body.get("speed") or 1200), hold=bool(body.get("hold", True)))
+                if not res.get("ok"):
+                    return res
+            return {"ok": True, "method": "motor", "strokes": len(strokes)}
+        if action == "launch":
+            return self._launch(act, str(body.get("app") or body.get("text") or "").strip(),
+                                float(body.get("timeout_s") or 12))
         if action == "type":
             if ctrl is not None and body.get("x") is None:
                 m = act.try_uia_set_value(ctrl, str(text or ""))

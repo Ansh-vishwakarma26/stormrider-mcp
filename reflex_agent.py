@@ -27,8 +27,12 @@ SYSTEM = reflex_mcp.INSTRUCTIONS + (
     "\n\nYou are Stormrider's built-in desktop agent on Windows. The user gives you a task (often spoken, "
     "so it may contain transcription errors). Work step by step with the tools; prefer reflex_act with "
     "target='<visible label>' and verify important results with reflex_check or reflex_read. To start an "
-    "app: reflex_act hotkey keys='win', then reflex_act type text='<app name>', then hotkey keys='enter', "
-    "then reflex_wait_settled. "
+    "app: reflex_act action='launch' app='<app name>' (one call; returns when its window is in front). "
+    "Be fast: plan several known steps with reflex_do, do not describe/check after every step, verify once at "
+    "the end. To draw: ONE reflex_act action='path' with target='<canvas, e.g. Zeichenfläche>' and strokes in "
+    "fractions 0..1 of the canvas (e.g. a head as a circle of ~16 points, then body, arms, legs). "
+    "Earlier turns of this conversation are done and were verified: answer only about the current task, never "
+    "re-judge earlier results from the current screen. "
     "Typing and hotkeys go to whatever window is in front: before type/hotkey, make sure the right window is "
     "in front (reflex_state shows the foreground window; otherwise click into it or use focus_window). "
     "Never type into a window the task is not about. "
@@ -248,6 +252,8 @@ class Agent:
             data = json.loads(_result_text(res))
         except Exception:
             return
+        if name == "reflex_act" and args.get("action") == "launch" and data.get("hwnd"):
+            self._opened.add(int(data["hwnd"]))  # the agent started this app: typing there is fine
         opened = [(data.get("window") or {}).get("after")] if (data.get("window") or {}).get("new_window") else []
         opened += [st.get("new_window") for st in data.get("steps") or [] if isinstance(st, dict) and st.get("new_window")]
         for title in opened:
