@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (unreleased, work in progress on the `voice-mode` branch)
+## 0.4.0
 
 ### New
 - **`reflex_do`**: run a whole plan in one tool call (`click`, `type`, `hotkey`, `scroll`, `wait_ms`, `check`, `read`,

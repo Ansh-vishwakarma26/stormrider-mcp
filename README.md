@@ -96,7 +96,7 @@ Knobs: `REFLEX_HUB_PYTHON`, `REFLEX_VLM_MODEL`, `REFLEX_OLLAMA`, `REFLEX_DETECTO
 
 ## Talk to your PC: built-in agent + voice mode (work in progress)
 
-> **WIP:** the built-in agent and voice mode live on the `voice-mode` branch and are not in a PyPI release yet.
+> **WIP:** the built-in agent and voice mode are new in 0.4.0 and still work in progress.
 > Commands, defaults and flags may still change. Tested so far: local Ollama models on Windows Calculator tasks and
 > voice from synthetic speech; real-microphone push-to-talk and cloud models still need wider testing. Feedback
 > welcome in [issue #4](https://github.com/makersradar/stormrider-mcp/issues/4).
