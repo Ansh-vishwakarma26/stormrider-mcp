@@ -140,7 +140,7 @@ agent (for example Hermes), the same key works here.
 
    ```powershell
    stormrider agent "open the calculator and compute 23 * 47" --model openrouter:anthropic/claude-sonnet-4.5
-   [Environment]::SetEnvironmentVariable("STORMRIDER_MODEL", "openrouter:google/gemini-2.5-flash", "User")
+   [Environment]::SetEnvironmentVariable("STORMRIDER_MODEL", "openrouter:anthropic/claude-haiku-5.5", "User")
    stormrider voice --lang de
    ```
 
