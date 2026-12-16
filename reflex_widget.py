@@ -20,6 +20,7 @@ import json
 import os
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -75,6 +76,10 @@ class ReflexWidget:
         self._pending = []
         self._pending_seen = set()
         self._hub_ok = True
+        self._last_ok = time.time()   # last successful poll; the pill closes itself when its hub is gone
+        self._snap = None             # (state, events, pending) written by the poll thread, read by the UI thread
+        self._lock = threading.Lock()
+        self._alive = True
         self._last_rect_post = None
         self._cfg_path = Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "stormrider-mcp" / "widget.json"
         self.root = None
@@ -146,6 +151,8 @@ class ReflexWidget:
         self.canvas.bind("<B1-Motion>", self._motion)
         self.canvas.bind("<ButtonRelease-1>", self._release)
 
+        self.canvas.bind("<Button-3>", lambda _e: self._quit())  # right-click always closes the pill
+        threading.Thread(target=self._poll_loop, daemon=True, name="hub-poll").start()
         self._draw()
         root.after(60, self._tick)
         try:
@@ -189,11 +196,7 @@ class ReflexWidget:
             cy0 = 232
             for label, bx in (("allow", w - BTN_MARGIN - 2 * SMALL_W - 8), ("deny", w - BTN_MARGIN - SMALL_W)):
                 if bx <= cx <= bx + SMALL_W and cy0 <= cy <= cy0 + SMALL_H:
-                    try:
-                        reflex_client._json("POST", "/confirm", port=self.port, timeout=1.5,
-                                            body={"id": cid, "allow": label == "allow"})
-                    except Exception:
-                        pass
+                    self._bg("POST", "/confirm", {"id": cid, "allow": label == "allow"})
                     self._pending = []
                     return label
         for name, bx in (("main", BTN_MARGIN), ("quit", w - BTN_MARGIN - BTN_W)):
@@ -208,15 +211,19 @@ class ReflexWidget:
     def _main_action(self):
         st = self._state or {}
         mode = (st.get("hub") or {}).get("mode", "running")
-        try:
-            if mode == "running":
-                reflex_client._json("POST", "/control", port=self.port, timeout=2.0, body={"action": "stop", "source": "user"})
-            else:
-                reflex_client._json("POST", "/control", port=self.port, timeout=2.0, body={"action": "resume", "source": "user"})
-        except Exception:
-            pass
+        self._bg("POST", "/control", {"action": "stop" if mode == "running" else "resume", "source": "user"})
+
+    def _bg(self, method: str, path: str, body: dict, timeout: float = 2.0) -> None:
+        """Hub calls from clicks run in a thread: the pill never waits for the hub."""
+        def go():
+            try:
+                reflex_client._json(method, path, port=self.port, timeout=timeout, body=body)
+            except Exception:
+                pass
+        threading.Thread(target=go, daemon=True).start()
 
     def _quit(self):
+        self._alive = False
         try:
             self.root.destroy()
         except Exception:
@@ -245,8 +252,7 @@ class ReflexWidget:
             rect = [r.left, r.top, r.right - r.left, r.bottom - r.top]
             if rect != self._last_rect_post:
                 self._last_rect_post = rect
-                reflex_client._json("POST", "/widget_rect", port=self.port, timeout=1.0,
-                                    body={"x": rect[0], "y": rect[1], "w": rect[2], "h": rect[3]})
+                self._bg("POST", "/widget_rect", {"x": rect[0], "y": rect[1], "w": rect[2], "h": rect[3]}, 1.0)
         except Exception:
             pass
 
@@ -337,16 +343,33 @@ class ReflexWidget:
 
     # -- polling -------------------------------------------------------------
 
+    HUB_GONE_S = float(os.environ.get("REFLEX_WIDGET_HUB_GONE_S", "8"))
+
+    def _poll_loop(self):
+        """Background thread: fetch state, events, pending confirms. The UI thread never does network I/O."""
+        while self._alive:
+            try:
+                st = reflex_client._json("GET", "/state", port=self.port, timeout=1.0)
+                ev = reflex_client._json("GET", "/events", port=self.port, timeout=1.0).get("events", [])
+                pd = reflex_client._json("GET", "/confirm/pending", port=self.port, timeout=1.0).get("pending", [])
+                with self._lock:
+                    self._snap = (st, ev, pd)
+                    self._last_ok = time.time()
+            except Exception:
+                pass
+            time.sleep(0.2)
+
     def _poll(self):
-        """Fetch state, events, pending confirms from the hub."""
-        try:
-            st = reflex_client._json("GET", "/state", port=self.port, timeout=2.0)
-            ev = reflex_client._json("GET", "/events", port=self.port, timeout=1.5).get("events", [])
-            pd = reflex_client._json("GET", "/confirm/pending", port=self.port, timeout=1.5).get("pending", [])
-            self._hub_ok = True
-        except Exception:
-            self._hub_ok = False
+        """Apply the newest snapshot from the poll thread (no I/O here)."""
+        with self._lock:
+            snap, self._snap, last_ok = self._snap, None, self._last_ok
+        self._hub_ok = time.time() - last_ok < 1.5
+        if time.time() - last_ok > self.HUB_GONE_S:
+            self._quit()  # the hub is gone: do not leave an orphaned pill behind
             return
+        if snap is None:
+            return
+        st, ev, pd = snap
         self._state = st
         self._events = ev
         if ev:
@@ -385,7 +408,8 @@ class ReflexWidget:
                 self._draw()
             except Exception:
                 pass
-        self.root.after(130, self._tick)
+        if self._alive:
+            self.root.after(130, self._tick)
 
 
 def main(argv=None) -> int:

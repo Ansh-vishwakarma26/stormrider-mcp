@@ -653,14 +653,21 @@ class Hub:
             flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0  # DETACHED_PROCESS | NEW_PROCESS_GROUP
             kw = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
             try:
-                subprocess.Popen([exe, script, "--port", str(self.port)], creationflags=flags | 0x01000000, **kw)
+                self._widget_proc = subprocess.Popen([exe, script, "--port", str(self.port)],
+                                                     creationflags=flags | 0x01000000, **kw)
             except OSError:
-                subprocess.Popen([exe, script, "--port", str(self.port)], creationflags=flags, **kw)
+                self._widget_proc = subprocess.Popen([exe, script, "--port", str(self.port)], creationflags=flags, **kw)
             self.event("hub", "widget started")
         except Exception as exc:
             self.event("hub", f"widget not started: {exc!r}")
 
     def shutdown(self) -> None:
+        try:  # the pill belongs to this hub (it also closes itself a few seconds after the hub is gone)
+            wp = getattr(self, "_widget_proc", None)
+            if wp is not None and wp.poll() is None:
+                wp.terminate()
+        except Exception:
+            pass
         try:
             if self.vision is not None:
                 self.vision.close()

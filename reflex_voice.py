@@ -258,7 +258,12 @@ def run(argv: Optional[List[str]] = None) -> int:
     mic_name = sd.query_devices(mic, "input")["name"]
 
     import reflex_agent
+    import reflex_client
     from reflex_llm import LLMError
+    try:  # voice, hub and pill are one unit: if voice starts the hub, quitting voice stops it again
+        started_hub = not reflex_client.hub_alive()
+    except Exception:
+        started_hub = False
     try:
         agent = reflex_agent.Agent(a.model, on_event=reflex_agent.print_events)
     except LLMError as e:
@@ -294,6 +299,12 @@ def run(argv: Optional[List[str]] = None) -> int:
     finally:
         if isinstance(speaker, QwenSpeaker):
             speaker.close()
+        if started_hub:
+            try:
+                reflex_client.shutdown()
+                print("[voice] hub and widget stopped")
+            except Exception:
+                pass
         return 0
 
 
